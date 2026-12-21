@@ -1,0 +1,95 @@
+/* Dialogs */
+dialog { width: min(560px, calc(100vw - 32px)); max-height: min(76vh, 700px); padding: 0; overflow: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+dialog::backdrop { background: rgb(22 27 22 / 48%); backdrop-filter: blur(3px); }
+/* Outline dialog: one heading per line, indented by level (set inline by the script) */
+#outline-list { display: block; margin: 0; padding: 12px 16px 20px; }
+#outline-list button { display: block; width: 100%; min-height: 32px; margin: 1px 0; padding: 5px 10px; border: 0; background: transparent; color: var(--text); font-size: .84rem; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#outline-list button:hover { background: var(--accent-wash); color: var(--accent-strong); }
+/* Settings has the most in it: give it more room before it scrolls */
+#settings-dialog { width: min(720px, calc(100vw - 32px)); max-height: min(88vh, 900px); }
+dialog header, .dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px; border-bottom: 1px solid var(--border); }
+.dialog-header { position: sticky; top: 0; z-index: 2; background: var(--surface); }
+dialog h2 { margin: 0; font-size: 1.08rem; letter-spacing: -.025em; }
+.dialog-intro { margin: 0; padding: 16px 22px 0; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+/* Entries are .history-entry blocks; the spacing matches the old margin + gap combination. */
+#history-list { display: flex; flex-direction: column; gap: 24px; margin: 0; padding: 24px 22px 30px; }
+#history-list .history-entry { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 9px; }
+#history-list .history-entry > div { min-width: 0; }
+#history-list .history-entry strong { display: block; overflow: hidden; font-size: .84rem; text-overflow: ellipsis; white-space: nowrap; }
+#history-list .history-entry small { display: block; margin-top: 3px; color: var(--muted); font-size: .73rem; }
+#history-list .history-entry p { max-width: 390px; margin: 6px 0 0; overflow: hidden; color: var(--muted); font-size: .75rem; text-overflow: ellipsis; white-space: nowrap; }
+#history-list .history-empty { margin: 0; padding: 16px; color: var(--muted); font-size: .82rem; line-height: 1.5; }
+#history-list .history-entry.is-kept { border-color: var(--accent); }
+#history-list .kept-mark { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; margin-bottom: 4px; overflow: hidden; color: var(--accent-strong); font-size: .74rem; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+#history-list .kept-mark .icon { width: 13px; height: 13px; }
+#history-list .history-actions { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+#history-list .history-actions button { min-height: 32px; padding: 4px 10px; font-size: .76rem; }
+#history-list .history-actions .icon-button { width: 32px; padding: 4px; }
+#keep-dialog { width: min(420px, calc(100vw - 32px)); }
+.keep-dialog-body { display: grid; gap: 8px; padding: 20px 22px 8px; font-size: .84rem; }
+.keep-dialog-body input { width: 100%; min-height: 38px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--soft); color: var(--text); }
+.keep-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 22px 22px; }
+.shortcut-list { padding: 12px 22px 4px; }
+.shortcut-list > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: .84rem; }
+.shortcut-list kbd { color: var(--muted); font-size: .75rem; white-space: nowrap; }
+#shortcuts-dialog .dialog-intro { padding-bottom: 20px; }
+
+/* Settings dialog */
+.settings-body { padding: 4px 22px 22px; }
+.settings-section { padding: 20px 0; border-bottom: 1px solid var(--border); }
+.settings-section:last-child { padding-bottom: 0; border-bottom: 0; }
+.settings-section h3 { margin: 0 0 5px; font-size: .95rem; letter-spacing: -.01em; }
+.settings-hint { margin: 0 0 12px; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+.default-render-field { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: .82rem; }
+.settings-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.storage-field { display: flex; flex-wrap: wrap; gap: 8px; }
+.storage-field input { flex: 1; min-width: 200px; min-height: 35px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--soft); color: var(--text); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .78rem; }
+.storage-field input:focus { border-color: var(--accent); outline: none; }
+.storage-field button { white-space: nowrap; }
+.settings-note { display: block; margin-top: 8px; color: var(--muted); font-size: .74rem; overflow-wrap: anywhere; }
+.color-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.color-mode { padding: 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--soft); }
+.color-mode h4 { margin: 0 0 6px; color: var(--muted); font-size: .7rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+.color-mode label { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; font-size: .82rem; }
+.color-mode input[type="color"] { width: 48px; height: 34px; padding: 2px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); cursor: pointer; }
+.color-mode .reset-colors { margin-top: 8px; min-height: 30px; font-size: .74rem; }
+.color-mode .preset-row { padding-bottom: 8px; }
+.color-mode select { max-width: 60%; min-height: 30px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--text); font-size: .78rem; }
+.dialog-actions { position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: flex-end; gap: 8px; padding: 14px 22px 20px; border-top: 1px solid var(--border); background: var(--surface); }
+
+/* Folder picker */
+.folder-body { padding: 14px 22px 16px; }
+.folder-path { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.folder-path code { flex: 1; min-width: 0; overflow: hidden; color: var(--muted); font-size: .76rem; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
+#folder-up { width: 32px; min-width: 32px; min-height: 32px; padding: 5px; }
+.folder-list { display: flex; flex-direction: column; gap: 3px; max-height: 300px; overflow-y: auto; }
+.folder-list button { justify-content: flex-start; min-height: 32px; padding: 5px 10px; border-color: transparent; background: transparent; font-size: .82rem; text-align: left; }
+.folder-list button:hover { border-color: var(--border); background: var(--accent-wash); }
+.folder-empty { margin: 8px 0; color: var(--muted); font-size: .8rem; }
+
+/* Tasks dialog */
+.tasks-intro { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tasks-toggle { display: inline-flex; align-items: center; gap: 6px; color: var(--text); font-size: .78rem; white-space: nowrap; cursor: pointer; }
+.tasks-toggle input { accent-color: var(--accent); }
+#tasks-list { padding: 6px 22px 22px; }
+.task-group { margin-top: 10px; padding: 8px 10px 10px; border: 1px solid var(--border); border-radius: 9px; }
+.task-group .task-note { justify-content: flex-start; width: 100%; min-height: 30px; margin-bottom: 2px; padding: 2px 6px; border: 0; background: transparent; font-size: .84rem; font-weight: 700; text-align: left; }
+.task-group .task-note:hover { background: var(--accent-wash); color: var(--accent-strong); }
+.task-group ul { margin: 0; padding: 0; list-style: none; }
+.task-group li { margin: 1px 0; }
+.task-group label { display: flex; align-items: flex-start; gap: 9px; padding: 4px 6px; border-radius: 6px; font-size: .84rem; line-height: 1.45; cursor: pointer; }
+.task-group label:hover { background: var(--soft); }
+.task-group input { flex: none; margin: 3px 0 0; accent-color: var(--accent); }
+.task-group li.done span { color: var(--muted); text-decoration: line-through; }
+.tasks-empty { margin: 10px 0 0; color: var(--muted); font-size: .82rem; line-height: 1.5; }
+.toast { position: fixed; right: 18px; bottom: 18px; z-index: 10; display: flex; align-items: center; gap: 12px; max-width: min(340px, calc(100vw - 36px)); padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); color: var(--text); font-size: .82rem; }
+.toast.error { border-color: var(--danger); color: var(--danger); }
+.toast button { flex: none; min-height: 28px; padding: 3px 10px; font-size: .76rem; font-weight: 650; }
+
+@media (max-width: 851px) {
+  .color-modes { grid-template-columns: minmax(0, 1fr); }
+  .dialog-actions { padding: 12px 16px; }
+  .settings-body { padding: 4px 16px 20px; }
+  .storage-field input { min-width: 0; }
+  .storage-field button { flex: none; }
+}

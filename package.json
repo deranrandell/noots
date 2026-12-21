@@ -1,0 +1,73 @@
+{
+  "name": "noot-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k \"node server.js\" \"vite --host 127.0.0.1\"",
+    "build": "vite build",
+    "start": "node server.js",
+    "test": "npm run build && node --test",
+    "lint": "eslint . && node --check server.js && node --check accounts.js && node --check migrate.js && node --check electron/main.js && node --check electron/client-policy.js && node --check electron/build-deb.js && node --check store.js && node --check storage.js && node --check attachments.js && node --check scripts/local.js",
+    "format": "prettier --write \"src/**/*.jsx\" \"src/hooks/**/*.js\" src/api.js",
+    "format:check": "prettier --check \"src/**/*.jsx\" \"src/hooks/**/*.js\" src/api.js",
+    "app": "electron .",
+    "dist": "npm run build && electron-builder",
+    "dist:linux": "npm run build && electron-builder --linux AppImage",
+    "dist:win": "npm run build && electron-builder --win nsis",
+    "dist:mac": "npm run build && electron-builder --mac dmg",
+    "migrate": "node migrate.js",
+    "dist:deb": "npm run build && node electron/build-deb.js",
+    "local": "node scripts/local.js"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^5.1.0",
+    "concurrently": "^9.2.1",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "eslint": "^9.39.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.20",
+    "globals": "^16.5.0",
+    "katex": "0.18.2",
+    "prettier": "3.8.5",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^7.2.0"
+  },
+  "main": "electron/main.js",
+  "build": {
+    "appId": "app.noot.desktop",
+    "productName": "noot",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "electron/**",
+      "package.json"
+    ],
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Office",
+      "syncDesktopName": true
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.productivity"
+    }
+  },
+  "description": "Hosted notes application desktop client",
+  "desktopName": "noot"
+}

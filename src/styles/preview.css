@@ -1,0 +1,33 @@
+/* Preview content */
+#preview > :first-child { margin-top: 0; }
+#preview > :last-child { margin-bottom: 0; }
+#preview h1, #preview h2, #preview h3 { margin: 1.3em 0 .45em; letter-spacing: -.035em; line-height: 1.25; }
+#preview h1 { font-size: 1.7em; }
+#preview h2 { font-size: 1.35em; }
+#preview h3 { font-size: 1.12em; }
+#preview p { margin: .65em 0 1em; }
+#preview a { color: var(--accent-strong); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+#preview img { display: block; max-width: 100%; height: auto; margin: .8em 0; border-radius: 8px; }
+#preview a > img { display: inline-block; margin: 0; vertical-align: middle; }
+#preview a.wikilink { font-weight: 600; text-decoration-style: double; }
+#preview a.wikilink.missing { color: var(--muted); text-decoration-style: dashed; }
+#preview ul, #preview ol { padding-left: 1.6em; }
+#preview ul { list-style-type: disc; }
+#preview ol { list-style-type: decimal; }
+#preview li { margin: .25em 0; }
+#preview li.task { margin-left: -1.25em; list-style: none; }
+#preview li.task input { margin-right: .45em; accent-color: var(--accent); cursor: pointer; }
+#preview blockquote { margin: 1.2em 0; padding: .25em 0 .25em 1em; border-left: 3px solid var(--accent); color: var(--muted); }
+#preview hr { margin: 1.5em 0; border: 0; border-top: 1px solid var(--border); }
+#preview :not(pre) > code { padding: .13em .35em; border-radius: 4px; background: var(--accent-wash); font-size: .9em; }
+#preview .code-block { margin: 1.15em 0; overflow: hidden; border: 1px solid var(--border); border-radius: 9px; background: var(--bg); }
+#preview .code-header { display: flex; align-items: center; justify-content: space-between; padding: 5px 9px 5px 13px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: .72rem; }
+#preview .copy-code { min-height: 25px; padding: 2px 7px; font-size: .69rem; }
+#preview pre { margin: 0; padding: 14px; overflow-x: auto; font-size: .79rem; line-height: 1.55; }
+#preview table { display: block; max-width: 100%; margin: 1.2em 0; overflow-x: auto; border-collapse: collapse; }
+#preview th, #preview td { padding: 7px 10px; border: 1px solid var(--border); text-align: left; }
+#preview th { background: var(--accent-wash); }
+#preview.is-latex { white-space: normal; }
+#preview.is-latex .katex { overflow-wrap: normal; }
+#preview.is-latex .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+#preview.is-latex .latex-error { color: var(--danger); }

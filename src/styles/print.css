@@ -1,0 +1,32 @@
+/* Print: only the open note's title and rendered body, always in light colours */
+@media print {
+  :root, body[data-theme="dark"] {
+    color-scheme: light;
+    --bg: #fff;
+    --sidebar: #fff;
+    --surface: #fff;
+    --soft: #fff;
+    --border: #c8c8c8;
+    --text: #111;
+    --muted: #555;
+    --accent: #3b5340;
+    --accent-strong: #2c3f2f;
+    --accent-wash: #eee;
+    --shadow: none;
+  }
+  html, body { height: auto; overflow: visible; }
+  body { display: block; background: #fff; color: #111; }
+  .workspace { zoom: 1; }
+  .sidebar, .editor-status, .note-tools, .trash-banner, .conflict-bar, .archived-banner,
+  .note-subline, .editor-tools, .outline-panel, #title, #body, .toast, dialog, #empty { display: none !important; }
+  main, .workspace, #editor { display: block; background: #fff; }
+  .editor-content { display: block; width: auto; margin: 0; padding: 0; }
+  .print-only { display: block; }
+  #print-title { margin: 0 0 .5em; font-size: 2rem; font-weight: 730; letter-spacing: -.04em; line-height: 1.2; }
+  .writing-area { display: block; padding: 0; }
+  #preview { display: block !important; width: 100%; padding: 0; border: 0; border-radius: 0; background: none; overflow: visible; font-size: 11pt; }
+  #preview a { color: inherit; }
+  #preview .copy-code { display: none; }
+  #preview .code-block, #preview table, #preview img { break-inside: avoid; }
+  #preview table { display: table; width: 100%; }
+}

@@ -1,0 +1,209 @@
+/* Editor */
+main, .workspace { display: flex; flex: 1; min-width: 0; min-height: 0; background: var(--surface); }
+.empty { display: grid; place-content: center; width: 100%; margin: auto; padding: 36px; color: var(--muted); text-align: center; line-height: 1.6; }
+.empty h2 { margin: 0 0 .35rem; color: var(--text); font-size: 1.75rem; letter-spacing: -.035em; }
+.empty p { margin: 0; }
+.empty-mark { display: grid; width: 58px; height: 58px; margin: 0 auto 20px; place-items: center; border-radius: 18px; background: var(--accent-wash); color: var(--accent-strong); font-size: 1.9rem; }
+.empty-mark .icon { width: 28px; height: 28px; }
+.empty .eyebrow, .eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .68rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+.empty button { justify-self: center; margin: 24px 0 16px; }
+.empty small { color: var(--muted); font-size: .72rem; }
+/* The note column on the left, its status line under it, and the note
+   actions stacked down the right edge in the space the note leaves free. */
+#editor { display: grid; flex: 1; grid-template-columns: minmax(0, 1400px) auto; grid-template-rows: minmax(0, 1fr); justify-content: center; min-width: 0; min-height: 0; }
+/* Split view shows two panes, so its column may use more of the window. */
+#editor.is-split { grid-template-columns: minmax(0, 1600px) auto; }
+.editor-content { grid-column: 1; grid-row: 1; }
+.note-tools { grid-column: 2; grid-row: 1; }
+.note-tools { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 16px 16px 10px 8px; }
+.note-tools button { justify-content: flex-start; min-height: 38px; padding: 7px 10px; font-size: .84rem; }
+.note-tools .icon { width: 18px; height: 18px; }
+.note-tools .section-label { margin: 0 0 2px 4px; }
+.note-tools { width: 148px; min-height: 0; }
+.note-actions-group { display: flex; flex-direction: column; flex-shrink: 0; gap: 6px; }
+.workspace-tools { flex-shrink: 0; }
+/* Word count and save state sit at the foot of the actions column */
+.editor-status { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px 0 0; text-align: left; }
+.editor-status .status { flex: none; min-width: 0; }
+/* Shortcuts, Settings and the theme switch: at the top of the actions column
+   while a note is open, parked in the empty-state panel otherwise. */
+.workspace-tools { display: flex; flex-direction: column; gap: 6px; padding-bottom: 16px; }
+.workspace-tools .tool-row { display: flex; align-items: center; gap: 6px; }
+.workspace-tools button { min-height: 34px; padding: 5px 9px; font-size: .76rem; }
+.workspace-tools :is(#settings-button, #theme-toggle) { width: 34px; min-width: 34px; padding: 5px; }
+#empty .workspace-tools { align-items: center; margin-top: 4px; padding-bottom: 0; }
+#empty .workspace-tools .section-label { display: none; }
+#updated-label.is-busy { color: var(--accent-strong); }
+:is(#focus-button, #favorite-button)[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); color: var(--accent-strong); }
+.editor-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  /* Sized by the editor grid's first column; the grid centres note and actions together. */
+  width: 100%;
+  margin: 0;
+  padding: 16px 16px 0 24px;
+}
+#title {
+  width: 100%;
+  min-width: 0;
+  margin-top: 5px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: clamp(1.8rem, 2.8vw, 2.55rem);
+  font-weight: 730;
+  letter-spacing: -.055em;
+  line-height: 1.2;
+}
+#title::placeholder, #body::placeholder { color: var(--muted); opacity: .75; }
+.trash-banner, .conflict-bar, .archived-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--danger);
+  border-radius: 10px;
+  background: var(--soft);
+  font-size: .82rem;
+  line-height: 1.5;
+}
+.conflict-bar, .archived-banner { border-color: var(--accent); }
+.banner-actions { display: flex; gap: 6px; }
+.banner-actions button { min-height: 32px; font-size: .76rem; }
+#editor.is-trashed :is(#title, #body, #tags-input) { opacity: .7; }
+.note-subline { display: flex; align-items: center; gap: 9px; margin: 8px 0 12px; }
+/* Word count stacked above the "Saved …" label at the right end of the tags row;
+   fixed width so the tags field never resizes as the label text changes. */
+.save-meta { display: flex; flex: 0 0 200px; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+.note-subline label { color: var(--muted); font-size: .73rem; font-weight: 700; }
+.note-subline #tags-input { flex: 1; width: auto; min-width: 0; margin: 0; }
+.tags-field { position: relative; flex: 1; min-width: 0; }
+.tags-field > #tags-input { width: 100%; }
+#tag-suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 100%;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+#tag-suggestions button { min-height: 27px; padding: 3px 9px; border: 1px solid transparent; border-radius: 999px; background: var(--soft); color: var(--muted); font-size: .73rem; font-weight: 600; }
+#tag-suggestions button.active, #tag-suggestions button:hover { border-color: var(--accent); background: var(--accent-wash); color: var(--accent-strong); }
+/* Fixed width so the tags field does not resize as the text flips between "Saving…" and "Saved <date>". */
+#updated-label { max-width: 100%; color: var(--muted); font-size: .7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#tags-input {
+  width: 100%;
+  min-height: 35px;
+  margin: 13px 0 17px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  background: var(--soft);
+  color: var(--text);
+  font-size: .78rem;
+}
+#tags-input:focus { border-color: var(--accent); }
+#tags-input::placeholder { color: var(--muted); opacity: .8; }
+.editor-tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+.format-toolbar { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.format-toolbar-scroll { scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
+.format-toolbar-scroll::-webkit-scrollbar { height: 5px; }
+.format-toolbar-scroll::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--accent); }
+.latex-hint { display: block; margin-top: 5px; color: var(--muted); font-size: .72rem; }
+.toolbar-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px; padding-right: 5px; border-right: 1px solid var(--border); }
+.toolbar-group:last-of-type { padding-right: 0; border-right: 0; }
+.format-toolbar button { min-width: 29px; min-height: 29px; padding: 4px 6px; border-color: transparent; background: transparent; color: var(--muted); font-size: .76rem; }
+.format-toolbar button:hover { border-color: var(--border); background: var(--accent-wash); color: var(--text); }
+.latex-toolbar { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.latex-toolbar button { min-height: 29px; padding: 4px 8px; font-size: .75rem; }
+.latex-toolbar small { flex-basis: 100%; color: var(--muted); font-size: .72rem; }
+.view-switch { display: inline-flex; align-self: flex-start; gap: 2px; margin-bottom: 12px; padding: 3px; border: 1px solid var(--border); border-radius: 9px; background: var(--soft); }
+.editor-tools .view-switch { margin-bottom: 0; }
+.view-tools { display: inline-flex; flex-wrap: wrap; align-items: center; max-width: 100%; gap: 6px; }
+.render-type-field { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: .75rem; white-space: nowrap; }
+.render-type-field select, .default-render-field select { min-height: 33px; padding: 4px 7px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--text); font: inherit; }
+#lock-button { width: 33px; min-width: 33px; min-height: 33px; padding: 5px; border-color: transparent; background: transparent; color: var(--muted); }
+#lock-button:hover { border-color: var(--border); background: var(--accent-wash); color: var(--text); }
+#lock-button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); color: var(--accent-strong); }
+.view-switch button { min-height: 29px; padding: 4px 12px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: .76rem; font-weight: 650; }
+.view-switch button.active, .view-switch button[aria-pressed="true"] { background: var(--surface); box-shadow: 0 1px 4px rgb(0 0 0 / 8%); color: var(--text); }
+.view-switch button[aria-pressed="true"] { box-shadow: 0 1px 4px rgb(0 0 0 / 10%), inset 0 0 0 1px var(--border); }
+.writing-area { display: flex; flex: 1; min-height: 0; gap: 14px; padding-bottom: 6px; }
+#body, #preview {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 20px 22px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--text);
+  line-height: 1.72;
+  overflow-y: auto;
+  scrollbar-color: var(--border) transparent;
+}
+#body { outline: none; resize: none; font-size: .91rem; tab-size: 2; }
+#body:focus { border-color: var(--accent); }
+#preview { font-size: .92rem; overflow-wrap: anywhere; }
+#preview[contenteditable="true"] { cursor: text; }
+#preview:focus { border-color: var(--accent); outline: none; }
+#preview[contenteditable="true"]:empty::before { content: attr(data-placeholder); color: var(--muted); opacity: .75; pointer-events: none; }
+.writing-area.is-preview > #body { display: none; }
+.writing-area.is-split > #body, .writing-area.is-split > #preview { width: 50%; }
+.status { flex: 1; min-width: 140px; color: var(--muted); font-size: .78rem; }
+.status.error { color: var(--danger); }
+.status:empty { display: none; }
+.editor-status:has(.status:empty) { display: none; }
+#stats { color: var(--muted); font-size: .73rem; white-space: nowrap; }
+
+/* Backlinks ("Linked from …") */
+.outline-panel { flex: none; margin-bottom: 12px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--soft); }
+.outline-panel summary { color: var(--muted); font-size: .73rem; font-weight: 650; cursor: pointer; }
+#backlinks-list { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 0; }
+#backlinks-list button { justify-content: flex-start; min-height: 28px; padding: 4px 8px; border: 0; background: transparent; color: var(--muted); font-size: .75rem; text-align: left; }
+#backlinks-list button:hover { color: var(--text); background: var(--accent-wash); }
+#backlinks-list button { border: 1px solid var(--border); border-radius: 999px; color: var(--accent-strong); font-weight: 600; }
+
+@media (max-width: 851px) {
+  .note-subline { flex-wrap: wrap; }
+  .save-meta { flex-basis: 100%; align-items: flex-start; text-align: left; }
+  main, .workspace { min-height: 0; }
+  .editor-content { padding: 19px 16px 0; }
+  .writing-area.is-split { flex-direction: column; }
+  .writing-area.is-split > #body, .writing-area.is-split > #preview { width: 100%; min-height: 140px; }
+  #body, #preview { padding: 14px; }
+  #editor, #editor.is-split { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .note-tools { grid-column: 1; grid-row: 2; width: auto; flex-direction: row; flex-wrap: wrap; padding: 6px 15px 10px; }
+  .note-tools .workspace-tools { padding-bottom: 0; }
+  .mobile-actions-toggle { min-height: 38px; font-size: .8rem; font-weight: 650; }
+  .note-actions-group { flex-direction: column; }
+  .note-actions-group .section-label { margin: 2px 4px 5px; }
+  .note-actions-group button { min-height: 40px; }
+  .render-type-caption { display: none; }
+  .render-type-field select { min-height: 38px; }
+  .view-switch button { min-height: 34px; padding: 4px 8px; }
+  .format-toolbar button, .latex-toolbar button { min-height: 34px; }
+  .editor-status { flex-basis: 100%; flex-direction: row; flex-wrap: wrap; gap: 12px; margin-top: 0; padding: 4px 0 0; }
+}
+@media (max-width: 360px) {
+  .view-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .view-tools .render-type-field { grid-column: 1; grid-row: 1; }
+  .view-tools #lock-button { grid-column: 2; grid-row: 1; justify-self: end; }
+  .view-tools .view-switch { grid-column: 1 / -1; grid-row: 2; }
+}

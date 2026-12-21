@@ -1,0 +1,52 @@
+/* Class names are detected in src/ only, so words in the tests, docs or
+   exported notes never turn into CSS. */
+@import "tailwindcss" source(".");
+
+/* The two layout breakpoints, named once. They are scaled to match the zoom
+   applied to the app shell below. Use as `mobile:flex-col` / `tiny:grid`.
+   `tiny` is declared second so it wins over `mobile` on the same property. */
+@custom-variant mobile {
+  @media (max-width: 851px) {
+    @slot;
+  }
+}
+@custom-variant tiny {
+  @media (max-width: 360px) {
+    @slot;
+  }
+}
+
+@theme inline {
+  --color-noot-bg: var(--bg);
+  --color-noot-sidebar: var(--sidebar);
+  --color-noot-surface: var(--surface);
+  --color-noot-soft: var(--soft);
+  --color-noot-border: var(--border);
+  --color-noot-text: var(--text);
+  --color-noot-muted: var(--muted);
+  --color-noot-accent: var(--accent);
+  --color-noot-accent-strong: var(--accent-strong);
+  --color-noot-accent-wash: var(--accent-wash);
+  --color-noot-danger: var(--danger);
+  --shadow-noot: var(--shadow);
+}
+
+/* Hand-written styles, one file per area. They sit in the components layer, so
+   a Tailwind utility on an element always wins over them. */
+@import "./styles/base.css" layer(components);
+@import "./styles/sidebar.css" layer(components);
+@import "./styles/editor.css" layer(components);
+@import "./styles/preview.css" layer(components);
+@import "./styles/dialogs.css" layer(components);
+
+/* Unlayered on purpose: whole-page modes and print must override utilities. */
+@import "./styles/modes.css";
+@import "./styles/print.css";
+
+.auth-screen { min-height: 100vh; width: 100%; display: grid; place-items: center; background: var(--color-noot-surface, #f6f6f6); padding: 24px; }
+.auth-card { width: min(100%, 380px); display: grid; gap: 16px; padding: 28px; border-radius: 12px; background: white; color: #222; box-shadow: 0 8px 32px #0002; }
+.auth-card h1 { font-size: 2rem; font-weight: 700; }
+.auth-card label { display: grid; gap: 6px; }
+.auth-card input { border: 1px solid #999; border-radius: 6px; padding: 10px; color: #222; background: white; }
+.auth-card button { padding: 10px; border-radius: 6px; }
+.auth-card [role=alert] { color: #a11; }

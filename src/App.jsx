@@ -1,0 +1,293 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { getBacklinks } from './api.js';
+import { useGlobalShortcuts } from './hooks/useGlobalShortcuts.js';
+import { useNoteActions } from './hooks/useNoteActions.js';
+import { useNoteList } from './hooks/useNoteList.js';
+import { useNoteSession } from './hooks/useNoteSession.js';
+import { useTheme } from './hooks/useTheme.js';
+import { useToast } from './hooks/useToast.js';
+import Editor from './components/Editor.jsx';
+import EmptyState from './components/EmptyState.jsx';
+import HistoryDialog from './components/HistoryDialog.jsx';
+import Icon from './components/Icon.jsx';
+import SettingsDialog from './components/SettingsDialog.jsx';
+import ShortcutsDialog from './components/ShortcutsDialog.jsx';
+import Sidebar from './components/Sidebar.jsx';
+import TasksDialog from './components/TasksDialog.jsx';
+import Toast from './components/Toast.jsx';
+
+export default function App({ onLogout, account }) {
+  const [status, setStatus] = useState({ message: '', error: false });
+  // The open dialog: '', 'history', 'tasks', 'settings' or 'shortcuts'.
+  const [dialog, setDialog] = useState('');
+  const [focusMode, setFocusMode] = useState(false);
+  const [mobileBrowseOpen, setMobileBrowseOpen] = useState(false);
+  const [backlinks, setBacklinks] = useState([]);
+  const searchRef = useRef(null);
+  const previewRef = useRef(null);
+
+  const { theme, toggleTheme } = useTheme();
+  const { toast, notify, dismissToast } = useToast();
+
+  const onError = useCallback(
+    (error) => {
+      setStatus({ message: error.message, error: true });
+      notify(error.message, true);
+    },
+    [notify],
+  );
+  // Runs an action, clearing the status line when it succeeds and reporting the error when it fails.
+  const runWithErrorHandling = useCallback(
+    async (action) => {
+      try {
+        await action();
+        setStatus({ message: '', error: false });
+      } catch (error) {
+        onError(error);
+      }
+    },
+    [onError],
+  );
+  const exitFocusMode = useCallback(() => setFocusMode(false), []);
+
+  const list = useNoteList({ enabled: true, onError });
+  const { notes, tags, titles, query, view, selectedTags, refreshList, refreshAll } = list;
+  const session = useNoteSession({ onSaved: refreshAll, onError });
+  const { note, draft, dirty, saving, conflict, edit, save, flush, keepMine, reloadTheirs, sync } =
+    session;
+  const currentId = draft?.id || null;
+  const {
+    locked,
+    loadNote,
+    openNote,
+    createNote,
+    duplicate,
+    wikiLink,
+    toggleFlag,
+    archive,
+    unarchive,
+    remove,
+    recover,
+    purge,
+    emptyTrash,
+    upload,
+    copy,
+    toggleLock,
+  } = useNoteActions({
+    session,
+    list,
+    notify,
+    runWithErrorHandling,
+    setStatus,
+    exitFocusMode,
+    previewRef,
+  });
+  // The per-note buttons in the sidebar list.
+  const sidebarActions = { toggleFlag, duplicate, delete: remove, archive, unarchive };
+
+  const closeDialog = () => setDialog('');
+  const openSettings = () => setDialog('settings');
+  const openShortcuts = () => setDialog('shortcuts');
+  const openTasks = () => setDialog('tasks');
+  const openHistory = () =>
+    runWithErrorHandling(async () => {
+      await flush();
+      setDialog('history');
+    });
+
+  const toggleFocusMode = () => setFocusMode(!focusMode);
+  const toggleMobileBrowse = () => setMobileBrowseOpen((open) => !open);
+  const openNoteFromSidebar = (id) => {
+    setMobileBrowseOpen(false);
+    openNote(id);
+  };
+  const createNoteFromSidebar = () => {
+    setMobileBrowseOpen(false);
+    createNote();
+  };
+  const focusSearch = () => {
+    setMobileBrowseOpen(true);
+    requestAnimationFrame(() => {
+      searchRef.current?.focus();
+      searchRef.current?.select();
+    });
+  };
+  // Open the next (step 1) or previous (step -1) note in the list, wrapping at the ends.
+  const stepThroughNotes = (step) => {
+    if (!notes.length) return;
+    const index = notes.findIndex((item) => item.id === currentId);
+    const next = notes[(index + step + notes.length) % notes.length];
+    openNote(next.id);
+  };
+  // A dialog replaced the open note after restoring a version or importing a backup.
+  const onDataChanged = async (next) => {
+    loadNote(next);
+    await refreshAll();
+  };
+
+  // Focus mode and locked notes restyle the whole page, so they are classes on <body>.
+  useEffect(() => {
+    document.body.classList.toggle('focus-mode', focusMode);
+  }, [focusMode]);
+  useEffect(() => {
+    document.body.classList.toggle('locked-mode', locked && Boolean(currentId));
+  }, [locked, currentId]);
+
+  // `titles` is replaced by every refreshAll, so depending on it re-reads the
+  // backlinks after any save, not only when another note is opened.
+  useEffect(() => {
+    if (!currentId || draft?.deletedAt) {
+      setBacklinks([]);
+      return;
+    }
+    let active = true;
+    getBacklinks(currentId)
+      .then((items) => {
+        if (active) setBacklinks(items);
+      })
+      .catch(onError);
+    return () => {
+      active = false;
+    };
+  }, [currentId, draft?.deletedAt, titles, onError]);
+
+  // Pick up changes made to the open note elsewhere when the user comes back to this tab.
+  useEffect(() => {
+    const update = () => {
+      if (document.visibilityState === 'visible') sync().catch(onError);
+    };
+    const focus = () => sync().catch(onError);
+    document.addEventListener('visibilitychange', update);
+    window.addEventListener('focus', focus);
+    return () => {
+      document.removeEventListener('visibilitychange', update);
+      window.removeEventListener('focus', focus);
+    };
+  }, [sync, onError]);
+
+  useGlobalShortcuts({
+    focusMode,
+    onExitFocusMode: exitFocusMode,
+    onStepNote: stepThroughNotes,
+    onSave: () => runWithErrorHandling(flush),
+    onNewNote: createNote,
+    onSearch: focusSearch,
+    onShortcutsHelp: openShortcuts,
+  });
+
+  return (
+    <>
+      <Sidebar
+        notes={notes}
+        tags={tags}
+        query={query}
+        onQuery={list.setQuery}
+        view={view}
+        onView={list.switchView}
+        selectedTags={selectedTags}
+        onToggleTag={list.toggleTag}
+        selectedId={currentId}
+        onOpen={openNoteFromSidebar}
+        actions={sidebarActions}
+        onNew={createNoteFromSidebar}
+        mobileBrowseOpen={mobileBrowseOpen}
+        onToggleMobileBrowse={toggleMobileBrowse}
+        onTasks={openTasks}
+        onEmptyTrash={emptyTrash}
+        searchRef={searchRef}
+      />
+      <main className="workspace flex min-h-0 min-w-0 flex-1 bg-noot-surface">
+        {draft ? (
+          <Editor
+            draft={draft}
+            note={note}
+            dirty={dirty}
+            saving={saving}
+            conflict={conflict}
+            onEdit={edit}
+            onSave={() => runWithErrorHandling(save)}
+            onKeepMine={() => runWithErrorHandling(keepMine)}
+            onReloadTheirs={reloadTheirs}
+            locked={locked}
+            onLock={toggleLock}
+            tags={tags}
+            titles={titles}
+            backlinks={backlinks}
+            onOpenNote={openNote}
+            onWikiLink={wikiLink}
+            onUpload={upload}
+            onToast={notify}
+            onHistory={openHistory}
+            onFavorite={() => toggleFlag(currentId, 'favorite')}
+            onArchive={() => archive(currentId)}
+            onUnarchive={() => unarchive(currentId)}
+            onRecover={() => recover(currentId)}
+            onPurge={purge}
+            onPrint={() => window.print()}
+            onCopy={copy}
+            onFocus={toggleFocusMode}
+            focusMode={focusMode}
+            onTheme={toggleTheme}
+            onSettings={openSettings}
+            onShortcuts={openShortcuts}
+            theme={theme}
+            status={status}
+            previewRef={previewRef}
+          />
+        ) : (
+          <EmptyState
+            onCreate={createNote}
+            onTheme={toggleTheme}
+            onSettings={openSettings}
+            onShortcuts={openShortcuts}
+            theme={theme}
+          />
+        )}
+      </main>
+      {focusMode && (
+        <button
+          type="button"
+          className="focus-exit"
+          title="Exit focus mode"
+          onClick={exitFocusMode}
+        >
+          <Icon name="x" />
+        </button>
+      )}
+      <HistoryDialog
+        open={dialog === 'history'}
+        noteId={currentId}
+        onClose={closeDialog}
+        onRestore={onDataChanged}
+        onError={onError}
+        onToast={notify}
+      />
+      <TasksDialog
+        open={dialog === 'tasks'}
+        currentId={currentId}
+        draft={draft}
+        onEdit={edit}
+        onOpenNote={openNote}
+        onRefresh={refreshList}
+        onError={onError}
+        onToast={notify}
+        flush={flush}
+        onClose={closeDialog}
+      />
+      <SettingsDialog
+        open={dialog === 'settings'}
+        onClose={closeDialog}
+        onLogout={onLogout}
+        account={account}
+        theme={theme}
+        onDataChanged={onDataChanged}
+        currentId={currentId}
+        flush={flush}
+        onError={onError}
+        onToast={notify}
+      />
+      <ShortcutsDialog open={dialog === 'shortcuts'} onClose={closeDialog} />
+      <Toast toast={toast} onDismiss={dismissToast} />
+    </>
+  );
+}

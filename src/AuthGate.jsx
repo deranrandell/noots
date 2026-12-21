@@ -1,0 +1,115 @@
+import { useEffect, useState } from 'react';
+import { authConfig, currentAccount, setCsrfToken, signIn, signOut, signUp } from './api.js';
+import App from './App.jsx';
+
+export default function AuthGate() {
+  const [account, setAccount] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [register, setRegister] = useState(false);
+  const [signupEnabled, setSignupEnabled] = useState(true);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let active = true;
+    authConfig()
+      .then((config) => {
+        if (active) setSignupEnabled(config.signup);
+      })
+      .catch(() => {});
+    currentAccount()
+      .then((result) => {
+        if (active) {
+          setCsrfToken(result.csrf);
+          setAccount(result.user);
+        }
+      })
+      .catch((err) => {
+        if (active && err.status !== 401) setError(err.message);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    const expired = () => {
+      setCsrfToken('');
+      setAccount(null);
+    };
+    window.addEventListener('noot:auth-expired', expired);
+    return () => {
+      active = false;
+      window.removeEventListener('noot:auth-expired', expired);
+    };
+  }, []);
+  const submit = async (event) => {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      const result = await (register ? signUp(email, password) : signIn(email, password));
+      setCsrfToken(result.csrf);
+      setAccount(result.user);
+      setPassword('');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const logout = async () => {
+    await signOut();
+    setCsrfToken('');
+    setAccount(null);
+  };
+  if (loading)
+    return (
+      <main className="auth-screen">
+        <p>Opening noot…</p>
+      </main>
+    );
+  if (account) return <App key={account.id} account={account} onLogout={logout} />;
+  return (
+    <main className="auth-screen">
+      <form className="auth-card" onSubmit={submit}>
+        <h1>noot</h1>
+        <p>{register ? 'Create your account' : 'Sign in to your notes'}</p>
+        <label>
+          Email
+          <input
+            type="email"
+            autoComplete="username"
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+          />
+        </label>
+        <label>
+          Password
+          <input
+            type="password"
+            autoComplete={register ? 'new-password' : 'current-password'}
+            minLength={register ? 12 : undefined}
+            required
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
+        </label>
+        {error && <p role="alert">{error}</p>}
+        <button className="primary" type="submit" disabled={busy}>
+          {busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'}
+        </button>
+        {signupEnabled && (
+          <button
+            type="button"
+            onClick={() => {
+              setRegister(!register);
+              setError('');
+            }}
+          >
+            {register ? 'Already have an account? Sign in' : 'Create an account'}
+          </button>
+        )}
+      </form>
+    </main>
+  );
+}

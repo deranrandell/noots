@@ -1,0 +1,11 @@
+/* View modes override the utility classes applied by the React components. */
+body.focus-mode :is(.sidebar, .note-tools) { display: none; }
+.focus-exit { position: fixed; top: 14px; right: 14px; z-index: 7; width: 38px; min-width: 38px; min-height: 38px; padding: 7px; border-radius: 999px; box-shadow: var(--shadow); }
+
+/* Locked note: a full-width reading page instead of the editor */
+body.locked-mode .note-subline { display: none; }
+body.locked-mode .editor-tools { justify-content: flex-end; margin-bottom: 4px; }
+body.locked-mode .writing-area { padding-bottom: 36px; }
+body.locked-mode #preview { padding: 6px 0 0; border: 0; border-radius: 0; background: transparent; font-size: 1rem; line-height: 1.75; }
+.locked-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 13px 0 10px; }
+.locked-tags .tag-chip { color: var(--accent-strong); background: var(--accent-wash); cursor: default; }
