@@ -52,6 +52,12 @@ function stop(code = 0) {
 
 process.on('SIGINT', () => stop());
 process.on('SIGTERM', () => stop());
+process.on('SIGHUP', () => stop());
+if (process.platform !== 'win32') {
+  process.on('exit', () => {
+    for (const child of children) stopChild(child);
+  });
+}
 
 async function portIsFree(port) {
   return new Promise((resolve, reject) => {
