@@ -20,11 +20,14 @@ else {
     let origin;
     try { origin = configuredUrl(); }
     catch (error) { dialog.showErrorBox('noot configuration', error.message); app.quit(); return; }
-    Menu.setApplicationMenu(Menu.buildFromTemplate([
-      ...(process.platform === 'darwin' ? [{ role: 'appMenu' }] : []),
-      { label: 'Edit', submenu: ['undo', 'redo', 'cut', 'copy', 'paste', 'selectAll'].map((role) => ({ role })) },
-      { label: 'Window', submenu: [{ role: 'minimize' }, { role: 'close' }] },
-    ]));
+    if (process.platform === 'darwin') {
+      Menu.setApplicationMenu(Menu.buildFromTemplate([
+        { role: 'appMenu' },
+        { label: 'Edit', submenu: ['undo', 'redo', 'cut', 'copy', 'paste', 'selectAll'].map((role) => ({ role })) },
+      ]));
+    } else {
+      Menu.setApplicationMenu(null);
+    }
     const openExternal = (value) => {
       try {
         if (externalUrl(value, origin)) shell.openExternal(value);
