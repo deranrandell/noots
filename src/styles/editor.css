@@ -120,18 +120,14 @@ main, .workspace { display: flex; flex: 1; min-width: 0; min-height: 0; backgrou
 #tags-input:focus { border-color: var(--accent); }
 #tags-input::placeholder { color: var(--muted); opacity: .8; }
 .editor-tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
-.format-toolbar { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.format-toolbar { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 5px; }
 .format-toolbar-scroll { scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
 .format-toolbar-scroll::-webkit-scrollbar { height: 5px; }
 .format-toolbar-scroll::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--accent); }
-.latex-hint { display: block; margin-top: 5px; color: var(--muted); font-size: .72rem; }
-.toolbar-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px; padding-right: 5px; border-right: 1px solid var(--border); }
+.toolbar-group { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 3px; padding-right: 5px; border-right: 1px solid var(--border); }
 .toolbar-group:last-of-type { padding-right: 0; border-right: 0; }
-.format-toolbar button { min-width: 29px; min-height: 29px; padding: 4px 6px; border-color: transparent; background: transparent; color: var(--muted); font-size: .76rem; }
-.format-toolbar button:hover { border-color: var(--border); background: var(--accent-wash); color: var(--text); }
-.latex-toolbar { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-.latex-toolbar button { min-height: 29px; padding: 4px 8px; font-size: .75rem; }
-.latex-toolbar small { flex-basis: 100%; color: var(--muted); font-size: .72rem; }
+.format-toolbar button { min-width: 29px; min-height: 29px; padding: 4px 6px; border-color: transparent; background: transparent; color: var(--muted); font-size: .76rem; white-space: nowrap; }
+.format-toolbar button:hover, .format-toolbar button:focus-visible { border-color: var(--border); background: var(--accent-wash); color: var(--text); }
 .view-switch { display: inline-flex; align-self: flex-start; gap: 2px; margin-bottom: 12px; padding: 3px; border: 1px solid var(--border); border-radius: 9px; background: var(--soft); }
 .editor-tools .view-switch { margin-bottom: 0; }
 .view-tools { display: inline-flex; flex-wrap: wrap; align-items: center; max-width: 100%; gap: 6px; }
@@ -198,7 +194,7 @@ main, .workspace { display: flex; flex: 1; min-width: 0; min-height: 0; backgrou
   .render-type-caption { display: none; }
   .render-type-field select { min-height: 38px; }
   .view-switch button { min-height: 34px; padding: 4px 8px; }
-  .format-toolbar button, .latex-toolbar button { min-height: 34px; }
+  .format-toolbar button { min-height: 34px; }
   .editor-status { flex-basis: 100%; flex-direction: row; flex-wrap: wrap; gap: 12px; margin-top: 0; padding: 4px 0 0; }
 }
 @media (max-width: 360px) {

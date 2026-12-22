@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { cx } from '../lib/cx.js';
 import Icon from './Icon.jsx';
+import NoteContextMenu from './NoteContextMenu.jsx';
 import NoteRow from './NoteRow.jsx';
 import SidebarFilters from './SidebarFilters.jsx';
 
@@ -35,6 +37,21 @@ export default function Sidebar({
   mobileBrowseOpen,
   onToggleMobileBrowse,
 }) {
+  const [actionNoteId, setActionNoteId] = useState(null);
+  const [menuAnchor, setMenuAnchor] = useState(null);
+  const actionNote = notes.find((note) => note.id === actionNoteId) ?? null;
+  const closeMenu = (restoreFocus = false) => {
+    if (restoreFocus) menuAnchor?.focus();
+    setActionNoteId(null);
+    setMenuAnchor(null);
+  };
+  const toggleMenu = (id, anchor) => {
+    if (actionNoteId === id) closeMenu();
+    else {
+      setActionNoteId(id);
+      setMenuAnchor(anchor);
+    }
+  };
   // The favourites, archive and trash buttons switch back to the main list when pressed again.
   const toggleView = (name) => onView(view === name ? 'all' : name);
   return (
@@ -128,7 +145,8 @@ export default function Sidebar({
                 key={note.id}
                 note={note}
                 selected={note.id === selectedId}
-                actions={actions}
+                menuOpen={note.id === actionNoteId}
+                onMore={toggleMenu}
                 onOpen={onOpen}
               />
             ))
@@ -166,6 +184,14 @@ export default function Sidebar({
           </button>
         </div>
       </div>
+      {actionNote && menuAnchor && (
+        <NoteContextMenu
+          note={actionNote}
+          anchor={menuAnchor}
+          actions={actions}
+          onClose={closeMenu}
+        />
+      )}
     </nav>
   );
 }

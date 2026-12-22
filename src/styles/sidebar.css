@@ -99,13 +99,12 @@
   width: 100%;
   min-height: 81px;
   gap: .27rem;
-  padding: 11px 151px 11px 12px;
+  padding: 11px 46px 11px 12px;
   border: 1px solid transparent;
   border-radius: 11px;
   background: transparent;
   text-align: left;
 }
-#note-list .note-row.is-archived .note-open { padding-right: 95px; }
 #note-list .note-row.is-trashed .note-open { padding-right: 12px; }
 #note-list .note-open:hover, #note-list .note-row:focus-within .note-open { background: var(--soft); }
 #note-list .note-open.active { border-color: var(--border); background: var(--surface); box-shadow: 0 2px 8px rgb(30 40 30 / 5%); }
@@ -118,24 +117,21 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-#note-list .note-snippet { display: block; overflow: hidden; color: var(--muted); font-size: .76rem; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+#note-list .note-snippet { color: var(--muted); font-size: .76rem; line-height: 1.4; }
+#note-list .note-snippet .katex { font-size: .9em; }
 #note-list .note-meta { display: flex; align-items: center; gap: 6px; margin-top: 2px; color: var(--muted); font-size: .69rem; }
 #note-list .note-meta span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#note-list .pin-mark { display: inline-flex; align-items: center; gap: 2px; }
-#note-list .pin-mark .icon { width: 11px; height: 11px; }
-#note-list .note-actions { position: absolute; z-index: 1; top: 10px; right: 9px; display: flex; gap: 2px; }
-#note-list .note-action { width: 26px; height: 26px; min-height: 26px; padding: 4px; border-color: transparent; background: transparent; color: var(--muted); }
-#note-list .note-action .icon { width: 15px; height: 15px; }
-#note-list .note-action:hover, #note-list .note-action:focus-visible { border-color: var(--border); background: var(--accent-wash); color: var(--text); }
-#note-list .note-action[aria-pressed="true"] { color: var(--accent-strong); }
+#note-list .pin-mark, #note-list .favorite-mark { display: inline-flex; align-items: center; }
+#note-list :is(.pin-mark, .favorite-mark) .icon { width: 12px; height: 12px; }
+#note-list .note-more { width: 29px; min-height: 29px; padding: 5px; border-color: transparent; background: transparent; color: var(--muted); }
+#note-list .note-more:hover, #note-list .note-more:focus-visible { border-color: var(--border); background: var(--accent-wash); color: var(--text); }
 /* Pinned and favourite states show a filled icon */
-#note-list .note-action[aria-pressed="true"] .icon, #note-list .pin-mark .icon,
+#note-list :is(.pin-mark, .favorite-mark) .icon,
 #favorite-button[aria-pressed="true"] .icon, #tag-filters button.active .icon { fill: currentColor; }
 /* A pinned note's pin leans, like one pushed into a board */
-#note-list .note-action[data-icon="pin"][aria-pressed="true"] .icon, #note-list .pin-mark .icon { transform: rotate(-40deg); }
-#note-list .note-action.danger:hover { border-color: var(--danger); color: var(--danger); }
+#note-list .pin-mark .icon { transform: rotate(-40deg); }
 #note-list small { color: var(--muted); font-size: .7rem; }
-#note-list .pinned, #note-list .pin-mark, #note-list .note-tags { color: var(--accent-strong); }
+#note-list .pinned, #note-list .pin-mark, #note-list .favorite-mark, #note-list .note-tags { color: var(--accent-strong); }
 #note-list .deleted-mark { color: var(--danger); }
 #note-list .archived-mark { color: var(--accent); }
 .list-empty { margin: 22px 12px; color: var(--muted); font-size: .82rem; line-height: 1.5; text-align: center; }
@@ -143,6 +139,14 @@
 .list-views button { min-width: 0; min-height: 32px; padding: 5px 7px; font-size: .74rem; }
 .list-views button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); color: var(--accent-strong); }
 .list-views #trash-view[aria-pressed="true"] { border-color: var(--danger); background: transparent; color: var(--danger); }
+
+#note-context-menu { position: fixed; z-index: 50; display: grid; gap: 2px; width: min(208px, calc(100vw - 16px)); max-height: calc(100vh - 16px); padding: 5px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); }
+#note-context-menu button { justify-content: flex-start; gap: 9px; width: 100%; min-height: 38px; padding: 6px 9px; border-color: transparent; background: transparent; color: var(--text); font-size: .8rem; text-align: left; }
+#note-context-menu button:hover, #note-context-menu button:focus-visible { border-color: var(--border); background: var(--accent-wash); }
+#note-context-menu button[aria-checked="true"] { color: var(--accent-strong); }
+#note-context-menu button[aria-checked="true"] .icon { fill: currentColor; }
+#note-context-menu button.danger { color: var(--danger); }
+#note-context-menu button.danger:hover { border-color: var(--danger); background: var(--soft); }
 
 @media (max-width: 851px) {
   .sidebar { flex: 0 0 auto; width: 100%; max-height: 46vh; overflow-y: auto; border-right: 0; border-bottom: 1px solid var(--border); }
@@ -155,9 +159,8 @@
   .list-heading { margin-bottom: 5px; }
   #note-list { display: flex; flex: 1; min-height: 75px; gap: 5px; padding-bottom: 7px; overflow-x: auto; overflow-y: hidden; }
   #note-list li { flex: 0 0 min(190px, 64vw); }
-  #note-list .note-open { min-height: 101px; padding: 10px 10px 39px; }
+  #note-list .note-open { min-height: 101px; padding: 10px 40px 10px 10px; }
   #note-list .note-row.is-trashed .note-open { padding: 10px; }
-  #note-list .note-actions { top: auto; right: 7px; bottom: 7px; }
   .list-views { padding: 6px 12px; }
 }
 @media (max-width: 360px) {
