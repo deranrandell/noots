@@ -1,13 +1,129 @@
+import { getPreferences, importPreferences, updateNotePreferences, updateUserPreferences } from '../api.js';
+
+// Preferences are stored on the server, per account and per note, so the
+// browser and the desktop app share them. They are loaded once after sign-in
+// and kept in memory: components read them synchronously by the key names
+// they had in localStorage, and each change is sent to the server in order.
+const USER_KEYS = {
+  'noot-theme': 'theme',
+  'noot-colors': 'colors',
+  'noot-default-render-type': 'defaultRenderType',
+  'noot-view': 'defaultView',
+};
+const NOTE_PREFIXES = { 'noot-view:': 'view', 'noot-lock:': 'locked' };
+
+let state = { user: {}, notes: {} };
+let loaded = false;
+let writes = Promise.resolve();
+
+// { name, noteId? } for a setting key noot stores, else null.
+function locate(key) {
+  if (Object.hasOwn(USER_KEYS, key)) return { name: USER_KEYS[key] };
+  for (const [prefix, name] of Object.entries(NOTE_PREFIXES)) {
+    if (key.startsWith(prefix) && key.length > prefix.length) return { name, noteId: key.slice(prefix.length) };
+  }
+  return null;
+}
+
+// Settings are read and written as strings, as in localStorage; the server stores typed values.
+function typed(name, text) {
+  if (name === 'locked') return text === '1';
+  if (name !== 'colors') return text;
+  try { return JSON.parse(text); } catch { return text; }
+}
+const asText = (name, value) => (name === 'locked' ? (value ? '1' : '') : name === 'colors' ? JSON.stringify(value) : value);
+const valuesFor = ({ noteId }) => (noteId === undefined ? state.user : state.notes[noteId] ?? {});
+
 export function getSetting(key, fallback = '') {
-  try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
+  const target = locate(key);
+  const value = target ? valuesFor(target)[target.name] : undefined;
+  return value === undefined ? fallback : asText(target.name, value) || fallback;
+}
+
+// Updates the in-memory value and, once preferences have loaded, the server.
+// Before that (or if loading failed) nothing is sent, so a default can never
+// overwrite a stored value.
+function change(key, value) {
+  const target = locate(key);
+  if (!target) return;
+  const values = target.noteId === undefined ? state.user : (state.notes[target.noteId] ??= {});
+  const current = values[target.name];
+  if (value === null ? current === undefined : JSON.stringify(current) === JSON.stringify(value)) return;
+  if (value === null) delete values[target.name];
+  else values[target.name] = value;
+  if (!loaded) return;
+  const patch = { [target.name]: value };
+  writes = writes
+    .then(() => (target.noteId === undefined ? updateUserPreferences(patch) : updateNotePreferences(target.noteId, patch)))
+    .catch((error) => console.error('Could not save a preference:', error));
 }
 
 export function setSetting(key, value) {
-  try { localStorage.setItem(key, value); } catch { /* The app still works without browser storage. */ }
+  const target = locate(key);
+  if (target) change(key, typed(target.name, String(value)));
 }
 
 export function removeSetting(key) {
-  try { localStorage.removeItem(key); } catch { /* See setSetting. */ }
+  change(key, null);
+}
+
+// Resolves once every change made so far has reached the server.
+export const flushPreferences = () => writes;
+
+export function clearPreferences() {
+  state = { user: {}, notes: {} };
+  loaded = false;
+}
+
+// noot settings this browser still holds in localStorage from before
+// preferences moved to the server.
+function browserPreferences() {
+  const found = { keys: [], user: {}, notes: {} };
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      const target = key && locate(key);
+      const text = target && localStorage.getItem(key);
+      if (!text) continue;
+      found.keys.push(key);
+      if (target.noteId === undefined) found.user[target.name] = typed(target.name, text);
+      else (found.notes[target.noteId] ??= {})[target.name] = typed(target.name, text);
+    }
+  } catch { /* No browser storage, so nothing to import. */ }
+  return found;
+}
+
+// Offers this browser's old settings to the server, which keeps any value it
+// already has. Settled keys leave localStorage; settings for notes this account
+// does not have stay, in case another account on this browser owns them.
+async function importBrowserPreferences() {
+  const local = browserPreferences();
+  if (!local.keys.length) return;
+  const result = await importPreferences({ user: local.user, notes: local.notes });
+  state = result.preferences;
+  const otherAccounts = new Set(result.unknownNotes);
+  for (const key of local.keys) {
+    if (!otherAccounts.has(locate(key).noteId)) localStorage.removeItem(key);
+  }
+}
+
+// Loads the signed-in account's preferences. Returns false (and leaves the
+// app on defaults) when they cannot be loaded.
+export async function loadPreferences() {
+  clearPreferences();
+  try {
+    state = await getPreferences();
+  } catch (error) {
+    console.error('Could not load preferences:', error);
+    return false;
+  }
+  loaded = true;
+  try {
+    await importBrowserPreferences();
+  } catch (error) {
+    console.error('Could not import browser preferences:', error);
+  }
+  return true;
 }
 
 export const COLOR_KEYS = ['accent', 'bg', 'text'];

@@ -8,7 +8,7 @@
     "build": "vite build",
     "start": "node server.js",
     "test": "npm run build && node --test",
-    "lint": "eslint . && node --check server.js && node --check accounts.js && node --check migrate.js && node --check electron/main.js && node --check electron/client-policy.js && node --check electron/build-deb.js && node --check store.js && node --check storage.js && node --check attachments.js && node --check scripts/local.js",
+    "lint": "eslint . && node --check server.js && node --check accounts.js && node --check migrate.js && node --check electron/main.js && node --check electron/client-policy.js && node --check electron/build-deb.js && node --check store.js && node --check storage.js && node --check attachments.js && node --check scripts/local.js && node --check db.js && node --check db-store.js && node --check db-attachments.js && node --check db-preferences.js && node --check data-dir.js && node --check data-lock.js && node --check legacy-import.js && node --check db-backup.js",
     "format": "prettier --write \"src/**/*.jsx\" \"src/hooks/**/*.js\" src/api.js",
     "format:check": "prettier --check \"src/**/*.jsx\" \"src/hooks/**/*.js\" src/api.js",
     "app": "electron .",
@@ -17,11 +17,14 @@
     "dist:win": "npm run build && electron-builder --win nsis",
     "dist:mac": "npm run build && electron-builder --mac dmg",
     "migrate": "node migrate.js",
+    "migrate:db": "node legacy-import.js",
+    "backup": "node db-backup.js backup",
+    "restore": "node db-backup.js restore",
     "dist:deb": "npm run build && node electron/build-deb.js",
     "local": "node scripts/local.js"
   },
   "engines": {
-    "node": ">=20.19.0"
+    "node": ">=22.16.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

@@ -1,36 +1,54 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readdir, readFile, utimes } from 'node:fs/promises';
+import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { randomUUID } from 'node:crypto';
 import { createApp } from '../server.js';
-import { createStore } from '../store.js';
-import { createAttachments } from '../attachments.js';
+import { openDatabase } from '../db.js';
+import { createDbStore } from '../db-store.js';
+import { createDbAttachments } from '../db-attachments.js';
 
 let server;
 let base;
-let file;
-let attachmentsDir;
+let db;
+let userId;
 let clock;
 
 // Deterministic, strictly increasing timestamps (as in store.test.js).
 const fakeNow = () => new Date(Date.UTC(2026, 0, 1) + ++clock * 1000).toISOString();
 
+// A new database with one account, served without sign-in like the old file store.
+function useDatabase(root) {
+  db = openDatabase(join(root, 'noot.db'));
+  userId = randomUUID();
+  db.prepare('INSERT INTO users (id, email, password_salt, password_hash) VALUES (?, ?, ?, ?)').run(userId, 'server@example.test', 'salt', 'hash');
+}
+const appFor = (attachmentOptions) => createApp({
+  store: createDbStore(db, userId, { now: fakeNow }),
+  attachments: createDbAttachments(db, userId, attachmentOptions),
+});
+// The stored notes, standing in for the bytes of notes.json.
+const storedNotes = () => JSON.stringify(['notes', 'note_tags', 'note_revisions']
+  .map((table) => db.prepare(`SELECT * FROM ${table} ORDER BY rowid`).all()));
+// Stored image names, standing in for a listing of the attachments folder.
+const storedImages = () => db.prepare('SELECT name FROM attachments WHERE user_id = ? ORDER BY name').all(userId).map((row) => row.name);
+const age = (name, ms) => db.prepare('UPDATE attachments SET created_at = ? WHERE user_id = ? AND name = ?').run(ms, userId, name);
+
 // Each test gets its own empty store so tests can't affect each other.
 beforeEach(async () => {
   const root = await mkdtemp(join(tmpdir(), 'noot-server-'));
-  file = join(root, 'notes.json');
-  attachmentsDir = join(root, 'attachments');
   clock = 0;
-  server = createApp({
-    store: createStore(file, { now: fakeNow }),
-    attachments: createAttachments(attachmentsDir),
-  });
+  useDatabase(root);
+  server = appFor();
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   base = `http://127.0.0.1:${server.address().port}`;
 });
 
-afterEach(() => new Promise((resolve) => server.close(resolve)));
+afterEach(async () => {
+  await new Promise((resolve) => server.close(resolve));
+  db.close();
+});
 
 const request = (path, { method = 'GET', body, headers = {} } = {}) =>
   fetch(base + path, {
@@ -179,6 +197,7 @@ test('notes carry normalised tags and pinned; list returns summaries with snippe
   res = await request('/api/notes');
   assert.deepEqual(await res.json(), [
     { id: note.id, title: 'T', tags: ['work', 'big-idea'], pinned: true, favorite: false,
+      renderType: 'markdown', previewSource: 'Hello\n\n  world',
       snippet: 'Hello world', updatedAt: note.updatedAt },
   ]);
 
@@ -283,7 +302,7 @@ test('export then import round-trips every note', async () => {
 
 test('POST /api/import is atomic and rejects bad payloads with 400', async () => {
   const keep = await create({ title: 'Keep' });
-  const before = await readFile(file, 'utf8');
+  const before = storedNotes();
 
   let res = await request('/api/import', {
     method: 'POST',
@@ -298,7 +317,7 @@ test('POST /api/import is atomic and rejects bad payloads with 400', async () =>
     assert.ok((await res.json()).error);
   }
 
-  assert.equal(await readFile(file, 'utf8'), before);
+  assert.equal(storedNotes(), before);
   assert.deepEqual(await titlesFor('/api/notes'), ['Keep']);
 });
 
@@ -532,9 +551,9 @@ test('backup restores referenced images into a fresh installation', async () => 
 
   await new Promise((resolve) => server.close(resolve));
   const freshRoot = await mkdtemp(join(tmpdir(), 'noot-restored-server-'));
-  file = join(freshRoot, 'notes.json');
-  attachmentsDir = join(freshRoot, 'attachments');
-  server = createApp({ store: createStore(file, { now: fakeNow }), attachments: createAttachments(attachmentsDir) });
+  db.close();
+  useDatabase(freshRoot);
+  server = appFor();
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   base = `http://127.0.0.1:${server.address().port}`;
 
@@ -557,7 +576,7 @@ test('failed note import removes newly restored images', async () => {
     body: { version: 2, notes: [{ title: 5 }], attachments: [{ name, data: PNG.toString('base64') }] },
   });
   assert.equal(res.status, 400);
-  assert.deepEqual(await readdir(attachmentsDir).catch(() => []), []);
+  assert.deepEqual(storedImages(), []);
 });
 
 test('attachment uploads are validated: type by magic bytes, size by limit', async () => {
@@ -569,17 +588,14 @@ test('attachment uploads are validated: type by magic bytes, size by limit', asy
   assert.equal((await request('/api/attachments', { method: 'GET' })).status, 405);
 
   await new Promise((resolve) => server.close(resolve));
-  server = createApp({
-    store: createStore(file, { now: fakeNow }),
-    attachments: createAttachments(attachmentsDir, { maxBytes: 64 }),
-  });
+  server = appFor({ maxBytes: 64 });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   base = `http://127.0.0.1:${server.address().port}`;
   res = await upload(Buffer.concat([PNG, Buffer.alloc(100)]));
   assert.equal(res.status, 413);
   assert.match((await res.json()).error, /too large/i);
   assert.equal((await upload(PNG)).status, 201);
-  assert.deepEqual((await readdir(attachmentsDir)).filter((name) => name.endsWith('.tmp')), []);
+  assert.equal(storedImages().length, 1, 'rejected uploads store nothing');
 });
 
 test('GET /attachments rejects traversal and unknown names', async () => {
@@ -596,17 +612,17 @@ test('purging notes sweeps attachments nobody references any more', async () => 
   const fresh = await (await upload(PNG)).json();
   const keeper = await create({ title: 'Keeper', body: `![k](${keep.url})` });
   const dropper = await create({ title: 'Dropper', body: `![d](${drop.url})` });
-  const old = new Date(Date.now() - 2 * 60 * 60 * 1000);
-  for (const { name } of [keep, drop]) await utimes(join(attachmentsDir, name), old, old);
+  const old = Date.now() - 2 * 60 * 60 * 1000;
+  for (const { name } of [keep, drop]) age(name, old);
 
   await request(`/api/notes/${dropper.id}`, { method: 'DELETE' });
-  assert.deepEqual((await readdir(attachmentsDir)).sort(), [keep.name, drop.name, fresh.name].sort(),
+  assert.deepEqual(storedImages(), [keep.name, drop.name, fresh.name].sort(),
     'a trashed note still references its images');
   assert.equal((await request(`/api/notes/${dropper.id}/forever`, { method: 'DELETE' })).status, 204);
-  assert.deepEqual((await readdir(attachmentsDir)).sort(), [keep.name, fresh.name].sort());
+  assert.deepEqual(storedImages(), [keep.name, fresh.name].sort());
 
   await request(`/api/notes/${keeper.id}`, { method: 'DELETE' });
-  await utimes(join(attachmentsDir, fresh.name), old, old);
+  age(fresh.name, old);
   assert.deepEqual(await (await request('/api/trash', { method: 'DELETE' })).json(), { purged: 1 });
-  assert.deepEqual(await readdir(attachmentsDir), []);
+  assert.deepEqual(storedImages(), []);
 });

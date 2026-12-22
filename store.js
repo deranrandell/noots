@@ -18,12 +18,12 @@ export class ConflictError extends Error {
 const SNIPPET_LENGTH = 140;
 const SNIPPET_LEAD = 40;
 // At most this many ordinary (not kept) revisions are held per note.
-const HISTORY_LIMIT = 30;
+export const HISTORY_LIMIT = 30;
 // Ordinary revisions and trashed notes are dropped once older than this.
-const HISTORY_RETENTION_DAYS = 7;
-const TRASH_RETENTION_DAYS = 7;
-const DAY_MS = 24 * 60 * 60 * 1000;
-const KEPT_NAME_LIMIT = 120;
+export const HISTORY_RETENTION_DAYS = 7;
+export const TRASH_RETENTION_DAYS = 7;
+export const DAY_MS = 24 * 60 * 60 * 1000;
+export const KEPT_NAME_LIMIT = 120;
 // "/attachments/<uuid>.<ext>" as written into note bodies by the editor.
 const ATTACHMENT_REF = /\/attachments\/([0-9a-f-]{36}\.(?:png|jpg|gif|webp))\b/g;
 
@@ -40,9 +40,9 @@ export function attachmentNamesInNotes(notes) {
   return names;
 }
 
-const isString = (value) => typeof value === 'string';
-const validRevision = (value) => Number.isSafeInteger(value) && value > 0;
-const validRenderType = (value) => value === 'markdown' || value === 'latex';
+export const isString = (value) => typeof value === 'string';
+export const validRevision = (value) => Number.isSafeInteger(value) && value > 0;
+export const validRenderType = (value) => value === 'markdown' || value === 'latex';
 
 // Apply the same tag rule as the client, then drop empties and duplicates.
 export function normaliseTags(tags) {
@@ -68,9 +68,9 @@ const FIELDS = {
   favorite: { valid: (value) => typeof value === 'boolean', type: 'a boolean', empty: () => false },
 };
 // Flags that can change without counting as an edit (no new updatedAt or history).
-const FLAGS = ['pinned', 'favorite'];
+export const FLAGS = ['pinned', 'favorite'];
 
-function pickFields(input, { partial }) {
+export function pickFields(input, { partial }) {
   const out = {};
   for (const [key, { valid, type, empty, clean }] of Object.entries(FIELDS)) {
     const value = input?.[key];
@@ -84,13 +84,13 @@ function pickFields(input, { partial }) {
   return out;
 }
 
-const validDate = (value) => (isString(value) && !Number.isNaN(Date.parse(value)) ? value : undefined);
+export const validDate = (value) => (isString(value) && !Number.isNaN(Date.parse(value)) ? value : undefined);
 
-const copyRevision = (revision) => ({ ...revision, tags: [...revision.tags] });
+export const copyRevision = (revision) => ({ ...revision, tags: [...revision.tags] });
 
 // Enforce HISTORY_LIMIT on ordinary revisions (oldest first) while leaving
 // kept revisions alone; `revisions` is in chronological order.
-function capHistory(revisions) {
+export function capHistory(revisions) {
   let ordinary = revisions.filter((revision) => !revision.kept).length;
   return revisions.filter((revision) => revision.kept || ordinary-- <= HISTORY_LIMIT);
 }
@@ -150,7 +150,7 @@ function fromDisk(note) {
   };
 }
 
-const copy = (note) => ({
+export const copy = (note) => ({
   id: note.id,
   title: note.title,
   body: note.body,
@@ -165,7 +165,7 @@ const copy = (note) => ({
   archivedAt: note.archivedAt,
 });
 
-const contentChanged = (note, fields) =>
+export const contentChanged = (note, fields) =>
   (fields.title !== undefined && fields.title !== note.title)
   || (fields.body !== undefined && fields.body !== note.body)
   || (fields.renderType !== undefined && fields.renderType !== note.renderType)
@@ -204,7 +204,7 @@ function parseOptionalDate(value, field) {
 }
 
 // Validate one import entry; `index` is used in error messages.
-function fromImport(input, index, timestamp) {
+export function fromImport(input, index, timestamp) {
   try {
     if (input === null || typeof input !== 'object' || Array.isArray(input)) {
       throw new ValidationError('must be an object');
@@ -251,6 +251,97 @@ function snippet(body, terms) {
 
 const time = (note) => Date.parse(note.updatedAt) || 0;
 const byPinnedThenRecent = (a, b) => b.pinned - a.pinned || time(b) - time(a);
+const live = (notes) => notes.filter((note) => !note.deletedAt);
+// Notes that belong in the main list: neither trashed nor archived.
+const active = (notes) => notes.filter((note) => !note.deletedAt && !note.archivedAt);
+const byDeleted = (a, b) => Date.parse(b.deletedAt) - Date.parse(a.deletedAt);
+const summary = (note, terms) => ({
+  id: note.id,
+  title: note.title,
+  tags: [...note.tags],
+  pinned: note.pinned,
+  favorite: note.favorite,
+  renderType: note.renderType,
+  previewSource: note.body.slice(0, 1000),
+  snippet: snippet(note.body, terms),
+  updatedAt: note.updatedAt,
+});
+// Case-insensitive, whitespace-trimmed title used for wiki-link lookups.
+export const titleKey = (title) => (isString(title) ? title.trim().toLowerCase() : '');
+
+// Read-only questions about a set of full notes (tags included). The JSON-file
+// store and the SQLite store both answer them here, so their results match.
+export const noteQueries = {
+  // Live, unarchived notes by default; `trash: true` lists the trash instead
+  // (newest deletion first), `archived: true` the archive, and
+  // `favorites: true` narrows the main list to favourite notes.
+  // `tags` (or a single `tag`) narrows to notes carrying all of them.
+  list(notes, { q = '', tag = '', tags = [], trash = false, archived = false, favorites = false } = {}) {
+    const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+    const wanted = normaliseTags([tag, ...tags]);
+    const found = notes.filter((note) => Boolean(note.deletedAt) === trash
+      && (trash || Boolean(note.archivedAt) === archived)
+      && (!favorites || (note.favorite && !note.deletedAt && !note.archivedAt))
+      && matches(note, terms, wanted));
+    if (trash) {
+      return found.sort(byDeleted).map((note) => ({ ...summary(note, terms), deletedAt: note.deletedAt }));
+    }
+    if (archived) {
+      return found.sort(byPinnedThenRecent).map((note) => ({ ...summary(note, terms), archivedAt: note.archivedAt }));
+    }
+    return found.sort(byPinnedThenRecent).map((note) => summary(note, terms));
+  },
+
+  // Live notes with a non-blank title, in list order: the targets wiki links can resolve to.
+  titles(notes) {
+    return live(notes)
+      .filter((note) => note.title.trim())
+      .sort(byPinnedThenRecent)
+      .map((note) => ({ id: note.id, title: note.title }));
+  },
+
+  // Case-insensitive, whitespace-trimmed title match; the most recently edited note wins.
+  findByTitle(notes, title) {
+    const wanted = titleKey(title);
+    if (!wanted) return null;
+    const [note] = live(notes)
+      .filter((n) => n.title.trim().toLowerCase() === wanted)
+      .sort((a, b) => time(b) - time(a));
+    return note ? copy(note) : null;
+  },
+
+  // Live notes (other than the note itself) whose body wiki-links to this note's title.
+  backlinks(notes, id) {
+    const target = notes.find((n) => n.id === id);
+    if (!target) return null;
+    const wanted = target.title.trim().toLowerCase();
+    if (!wanted) return [];
+    return live(notes)
+      .filter((note) => note.id !== id && note.renderType === 'markdown'
+        && extractWikiLinks(note.body).some((title) => title.toLowerCase() === wanted))
+      .sort(byPinnedThenRecent)
+      .map((note) => summary(note, []));
+  },
+
+  // Every checklist item in every active note, in the same order as list().
+  tasks(notes) {
+    return active(notes)
+      .filter((note) => note.renderType === 'markdown')
+      .sort(byPinnedThenRecent)
+      .flatMap((note) => extractTasks(note.body)
+        .map((task) => ({ noteId: note.id, noteTitle: note.title, ...task })));
+  },
+
+  tags(notes) {
+    const counts = new Map();
+    for (const note of active(notes)) {
+      for (const name of note.tags) counts.set(name, (counts.get(name) ?? 0) + 1);
+    }
+    return [...counts]
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  },
+};
 
 // JSON-file backed note store. Notes are cached in memory after the first
 // read; writes are serialised and go through a temp file + rename so a crash
@@ -327,39 +418,9 @@ export function createStore(filePath, { now = () => new Date().toISOString() } =
     return writing;
   }
 
-  const live = (notes) => notes.filter((note) => !note.deletedAt);
-  // Notes that belong in the main list: neither trashed nor archived.
-  const active = (notes) => notes.filter((note) => !note.deletedAt && !note.archivedAt);
-  const byDeleted = (a, b) => Date.parse(b.deletedAt) - Date.parse(a.deletedAt);
-  const summary = (note, terms) => ({
-    id: note.id,
-    title: note.title,
-    tags: [...note.tags],
-    pinned: note.pinned,
-    favorite: note.favorite,
-    snippet: snippet(note.body, terms),
-    updatedAt: note.updatedAt,
-  });
-
   return {
-    // Live, unarchived notes by default; `trash: true` lists the trash instead
-    // (newest deletion first), `archived: true` the archive, and
-    // `favorites: true` narrows the main list to favourite notes.
-    // `tags` (or a single `tag`) narrows to notes carrying all of them.
-    async list({ q = '', tag = '', tags = [], trash = false, archived = false, favorites = false } = {}) {
-      const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-      const wanted = normaliseTags([tag, ...tags]);
-      const notes = (await load()).filter((note) => Boolean(note.deletedAt) === trash
-        && (trash || Boolean(note.archivedAt) === archived)
-        && (!favorites || (note.favorite && !note.deletedAt && !note.archivedAt))
-        && matches(note, terms, wanted));
-      if (trash) {
-        return notes.sort(byDeleted).map((note) => ({ ...summary(note, terms), deletedAt: note.deletedAt }));
-      }
-      if (archived) {
-        return notes.sort(byPinnedThenRecent).map((note) => ({ ...summary(note, terms), archivedAt: note.archivedAt }));
-      }
-      return notes.sort(byPinnedThenRecent).map((note) => summary(note, terms));
+    async list(options) {
+      return noteQueries.list(await load(), options);
     },
 
     async get(id) {
@@ -549,36 +610,17 @@ export function createStore(filePath, { now = () => new Date().toISOString() } =
       await writing;
     },
 
-    // Live notes with a non-blank title, in list order: the targets wiki links can resolve to.
     async titles() {
-      return live(await load())
-        .filter((note) => note.title.trim())
-        .sort(byPinnedThenRecent)
-        .map((note) => ({ id: note.id, title: note.title }));
+      return noteQueries.titles(await load());
     },
 
-    // Case-insensitive, whitespace-trimmed title match; the most recently edited note wins.
     async findByTitle(title) {
-      const wanted = isString(title) ? title.trim().toLowerCase() : '';
-      if (!wanted) return null;
-      const [note] = live(await load())
-        .filter((n) => n.title.trim().toLowerCase() === wanted)
-        .sort((a, b) => time(b) - time(a));
-      return note ? copy(note) : null;
+      if (!titleKey(title)) return null;
+      return noteQueries.findByTitle(await load(), title);
     },
 
-    // Live notes (other than the note itself) whose body wiki-links to this note's title.
     async backlinks(id) {
-      const notes = await load();
-      const target = notes.find((n) => n.id === id);
-      if (!target) return null;
-      const wanted = target.title.trim().toLowerCase();
-      if (!wanted) return [];
-      return live(notes)
-        .filter((note) => note.id !== id && note.renderType === 'markdown'
-          && extractWikiLinks(note.body).some((title) => title.toLowerCase() === wanted))
-        .sort(byPinnedThenRecent)
-        .map((note) => summary(note, []));
+      return noteQueries.backlinks(await load(), id);
     },
 
     // Names of every attachment referenced by any note, trashed notes and
@@ -587,23 +629,12 @@ export function createStore(filePath, { now = () => new Date().toISOString() } =
       return attachmentNamesInNotes(await load());
     },
 
-    // Every checklist item in every active note, in the same order as list().
     async tasks() {
-      return active(await load())
-        .filter((note) => note.renderType === 'markdown')
-        .sort(byPinnedThenRecent)
-        .flatMap((note) => extractTasks(note.body)
-          .map((task) => ({ noteId: note.id, noteTitle: note.title, ...task })));
+      return noteQueries.tasks(await load());
     },
 
     async tags() {
-      const counts = new Map();
-      for (const note of active(await load())) {
-        for (const name of note.tags) counts.set(name, (counts.get(name) ?? 0) + 1);
-      }
-      return [...counts]
-        .map(([name, count]) => ({ name, count }))
-        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+      return noteQueries.tags(await load());
     },
 
     async exportAll() {

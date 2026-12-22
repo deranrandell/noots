@@ -3,7 +3,30 @@ import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { createStore, ConflictError, ValidationError } from '../store.js';
+import { mkdirSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { createStore as createJsonStore, ConflictError, ValidationError } from '../store.js';
+import { openDatabase } from '../db.js';
+import { createDbStore } from '../db-store.js';
+
+// db-store.test.js imports this file with the SQLite backend selected, so every
+// assertion here runs against both stores. Each JSON path maps to its own
+// database and account; reopening a path opens a new connection to it. Tests
+// that read or write notes.json itself are skipped for SQLite.
+const sqlite = globalThis.NOOT_STORE_BACKEND === 'sqlite';
+const jsonOnly = { skip: sqlite && 'reads or writes notes.json directly' };
+const accounts = new Map();
+function createStore(path, options) {
+  if (!sqlite) return createJsonStore(path, options);
+  mkdirSync(dirname(path), { recursive: true });
+  const db = openDatabase(`${path}.sqlite`);
+  if (!accounts.has(path)) {
+    const id = randomUUID();
+    db.prepare('INSERT INTO users (id, email, password_salt, password_hash) VALUES (?, ?, ?, ?)').run(id, `${id}@example.test`, 'salt', 'hash');
+    accounts.set(path, id);
+  }
+  return createDbStore(db, accounts.get(path), options);
+}
 
 let file;
 let clock;
@@ -87,7 +110,7 @@ test('list returns summaries, most recently updated first', async () => {
 
   const list = await store.list();
   assert.deepEqual(list.map((n) => n.title), ['A', 'B']);
-  assert.deepEqual(Object.keys(list[0]).sort(), ['favorite', 'id', 'pinned', 'snippet', 'tags', 'title', 'updatedAt']);
+  assert.deepEqual(Object.keys(list[0]).sort(), ['favorite', 'id', 'pinned', 'previewSource', 'renderType', 'snippet', 'tags', 'title', 'updatedAt']);
   assert.equal(list[1].id, b.id);
 });
 
@@ -191,7 +214,7 @@ test('a pin-only update does not bump updatedAt; any other field does', async ()
   assert.ok(edited.updatedAt > note.updatedAt);
 });
 
-test('legacy notes without tags/pinned load with defaults', async () => {
+test('legacy notes without tags/pinned load with defaults', jsonOnly, async () => {
   await mkdir(dirname(file), { recursive: true });
   const stamp = '2025-01-01T00:00:00.000Z';
   await writeFile(file, JSON.stringify([
@@ -397,7 +420,7 @@ test('importNotes treats a repeated id within one import as an update', async ()
   assert.deepEqual((await store.list()).map((n) => n.title), ['second']);
 });
 
-test('importNotes is atomic: one invalid note means nothing is written', async () => {
+test('importNotes is atomic: one invalid note means nothing is written', jsonOnly, async () => {
   const store = createStore(file);
   const keep = await store.create({ title: 'Keep' });
   const before = await readFile(file, 'utf8');
@@ -511,7 +534,7 @@ test('history is bounded to thirty versions and survives backup import', async (
   assert.deepEqual(await restoredStore.history(note.id), history);
 });
 
-test('invalid imported history rejects the whole import', async () => {
+test('invalid imported history rejects the whole import', jsonOnly, async () => {
   const store = createStore(file);
   const note = await store.create({ title: 'Keep' });
   const before = await readFile(file, 'utf8');
@@ -580,7 +603,7 @@ test('recover brings a trashed note back unchanged; purge and emptyTrash delete 
   assert.deepEqual((await createStore(file).list()).map((n) => n.id), [a.id]);
 });
 
-test('trashed notes are purged automatically after thirty days', async () => {
+test('trashed notes are purged automatically after thirty days', jsonOnly, async () => {
   const store = createStore(file, { now: fakeNow });
   const old = await store.create({ title: 'Old' });
   const fresh = await store.create({ title: 'Fresh' });
@@ -724,7 +747,7 @@ test('backlinks finds live notes linking to a note by title, ignoring case and i
 
   const links = await store.backlinks(target.id);
   assert.deepEqual(links.map((n) => n.id), [linker.id]);
-  assert.deepEqual(Object.keys(links[0]).sort(), ['favorite', 'id', 'pinned', 'snippet', 'tags', 'title', 'updatedAt']);
+  assert.deepEqual(Object.keys(links[0]).sort(), ['favorite', 'id', 'pinned', 'previewSource', 'renderType', 'snippet', 'tags', 'title', 'updatedAt']);
   assert.deepEqual(await store.backlinks(coded.id), []);
   assert.equal(await store.backlinks('missing'), null);
   const untitled = await store.create({ body: '[[]]' });

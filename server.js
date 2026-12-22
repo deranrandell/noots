@@ -7,6 +7,8 @@ import { createAttachments, MIME_BY_EXT } from './attachments.js';
 import { homedir } from 'node:os';
 import { listFolders } from './storage.js';
 import { AccountInputError, createAccounts, sessionCookie, clearSessionCookie, cookieSession } from './accounts.js';
+import { openDataDirectory } from './data-dir.js';
+import { claimDataLock } from './data-lock.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = join(HERE, 'dist');
@@ -78,6 +80,7 @@ async function sweepAttachments(store, attachments) {
 }
 
 const notFound = (res) => sendJson(res, 404, { error: 'Note not found' });
+const notAvailable = (res) => sendJson(res, 404, { error: 'Not found' });
 const revisionNotFound = (res) => sendJson(res, 404, { error: 'Version not found' });
 const sendRevision = (res, revision) => (revision ? sendJson(res, 200, revision) : revisionNotFound(res));
 // Note responses carry the revision as an ETag so clients can send If-Match on PUT.
@@ -250,6 +253,33 @@ const ROUTES = [
     },
   },
   {
+    // Interface preferences, stored on the server so every client shares them.
+    path: /^\/api\/preferences$/,
+    methods: {
+      GET: async ({ res, preferences }) => (preferences ? sendJson(res, 200, await preferences.get()) : notAvailable(res)),
+      PATCH: async ({ req, res, preferences }) =>
+        (preferences ? sendJson(res, 200, await preferences.update(await readJson(req))) : notAvailable(res)),
+    },
+  },
+  {
+    // One-time upload of preferences a browser kept locally; stored values win.
+    path: /^\/api\/preferences\/import$/,
+    methods: {
+      POST: async ({ req, res, preferences }) =>
+        (preferences ? sendJson(res, 200, await preferences.importLocal(await readJson(req))) : notAvailable(res)),
+    },
+  },
+  {
+    path: /^\/api\/notes\/([^/]+)\/preferences$/,
+    methods: {
+      PATCH: async ({ req, res, preferences, id }) => {
+        if (!preferences) return notAvailable(res);
+        const saved = await preferences.updateNote(id, await readJson(req));
+        return saved ? sendJson(res, 200, saved) : notFound(res);
+      },
+    },
+  },
+  {
     path: /^\/api\/tags$/,
     methods: {
       GET: async ({ res, store }) => sendJson(res, 200, await store.tags()),
@@ -340,7 +370,8 @@ async function handleApi(req, res, url, storage, accountMode = false) {
     if (id === null || revisionId === null) return notFound(res);
     // Read the store and attachments per request: Settings can swap them.
     return methods[req.method]({
-      req, res, storage, store: storage.store, attachments: storage.attachments, query: url.searchParams, id, revisionId,
+      req, res, storage, store: storage.store, attachments: storage.attachments, preferences: storage.preferences,
+      query: url.searchParams, id, revisionId,
     });
   }
   sendJson(res, 404, { error: 'Not found' });
@@ -348,20 +379,24 @@ async function handleApi(req, res, url, storage, accountMode = false) {
 
 // GET /attachments/<name>: names are uuids, so responses can be cached forever.
 async function serveAttachment(req, res, attachments, pathname, privateData = false) {
-  const file = req.method === 'GET' ? attachments.resolve(pathname.slice('/attachments/'.length)) : null;
-  if (!file) return sendJson(res, 404, { error: 'Not found' });
-  try {
-    const content = await readFile(file);
-    res.writeHead(200, {
-      'Content-Type': MIME_BY_EXT[extname(file).slice(1)],
-      'Cache-Control': privateData ? 'private, no-store' : 'public, max-age=31536000, immutable',
-      'X-Content-Type-Options': 'nosniff',
-    });
-    res.end(content);
-  } catch (err) {
-    if (err.code !== 'ENOENT') throw err;
-    sendJson(res, 404, { error: 'Not found' });
+  const name = pathname.slice('/attachments/'.length);
+  let image = null;
+  if (req.method === 'GET' && attachments.read) image = await attachments.read(name);
+  else if (req.method === 'GET') {
+    const file = attachments.resolve(name);
+    try {
+      if (file) image = { type: MIME_BY_EXT[extname(file).slice(1)], bytes: await readFile(file) };
+    } catch (err) {
+      if (err.code !== 'ENOENT') throw err;
+    }
   }
+  if (!image) return sendJson(res, 404, { error: 'Not found' });
+  res.writeHead(200, {
+    'Content-Type': image.type,
+    'Cache-Control': privateData ? 'private, no-store' : 'public, max-age=31536000, immutable',
+    'X-Content-Type-Options': 'nosniff',
+  });
+  res.end(image.bytes);
 }
 
 async function serveStatic(req, res, publicDir, pathname) {
@@ -416,6 +451,15 @@ export function createApp({ storage, store, attachments, accounts, publicOrigin,
   // fixed place and the storage folder cannot be changed.
   if (!accounts) storage ??= fixedStorage(store, attachments ?? createAttachments(ATTACHMENTS_DIR));
   const allowedOrigin = publicOrigin ? new URL(publicOrigin) : null;
+  const devOrigins = new Set();
+  if (devOrigin) {
+    const devUrl = new URL(devOrigin);
+    devOrigins.add(devUrl.origin);
+    if (devUrl.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(devUrl.hostname)) {
+      devUrl.hostname = devUrl.hostname === 'localhost' ? '127.0.0.1' : 'localhost';
+      devOrigins.add(devUrl.origin);
+    }
+  }
   const attempts = new Map();
   return createServer(async (req, res) => {
     try {
@@ -431,7 +475,7 @@ export function createApp({ storage, store, attachments, accounts, publicOrigin,
         return sendJson(res, 403, { error: 'Forbidden host' });
       }
       if (req.headers.origin && req.headers.origin !== `${allowedOrigin?.origin || `http://${host}`}`
-        && req.headers.origin !== devOrigin && req.headers.origin !== process.env.DEV_ORIGIN) {
+        && !devOrigins.has(req.headers.origin) && req.headers.origin !== process.env.DEV_ORIGIN) {
         return sendJson(res, 403, { error: 'Forbidden origin' });
       }
       const url = new URL(req.url, 'http://localhost');
@@ -523,13 +567,42 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   process.umask(0o077);
   const dataDir = resolve(process.env.DATA_DIR || join(HERE, 'data'));
-  const accounts = createAccounts(dataDir);
+  // Opens DATA_DIR/noot.db. On the first start after upgrading, this imports
+  // the JSON-file data first; it refuses to start if legacy files hold data the
+  // database never imported.
+  let db;
+  let releaseLock;
+  try {
+    releaseLock = await claimDataLock(dataDir, 'server');
+    db = await openDataDirectory(dataDir, { log: (message) => console.log(message) });
+  } catch (error) {
+    releaseLock?.();
+    console.error(error.message);
+    process.exit(1);
+  }
+  process.once('exit', releaseLock);
+  const accounts = createAccounts(db);
   const port = Number(process.env.PORT || 3000);
   const host = process.env.HOST || '127.0.0.1';
-  createApp({ accounts, publicOrigin, devOrigin: process.env.DEV_ORIGIN,
+  const server = createApp({ accounts, publicOrigin, devOrigin: process.env.DEV_ORIGIN,
     allowSignup: process.env.ALLOW_SIGNUP !== 'false' }).listen(port, host, () => {
     console.log(`noot serving ${publicOrigin} on ${host}:${port}`);
     accounts.sweepAll().catch((error) => console.error('Maintenance failed:', error));
     setInterval(() => accounts.sweepAll().catch((error) => console.error('Maintenance failed:', error)), RETENTION_SWEEP_MS).unref();
   });
+  server.once('error', (error) => {
+    console.error(error.message);
+    db.close();
+    process.exitCode = 1;
+  });
+  // Every write is committed when its request finishes; closing the database
+  // also folds the write-ahead log back into noot.db.
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+    process.once(signal, () => {
+      server.close(() => {
+        db.close();
+        process.exit(0);
+      });
+    });
+  }
 }

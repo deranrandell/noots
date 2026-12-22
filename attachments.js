@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { ValidationError } from './store.js';
 
-const TYPES = {
+export const TYPES = {
   png: { ext: 'png', mime: 'image/png' },
   jpeg: { ext: 'jpg', mime: 'image/jpeg' },
   gif: { ext: 'gif', mime: 'image/gif' },
@@ -15,7 +15,7 @@ const TYPES = {
 };
 export const MIME_BY_EXT = { png: 'image/png', jpg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp' };
 export const ATTACHMENT_NAME = /^[0-9a-f-]{36}\.(png|jpg|gif|webp)$/;
-const DEFAULT_MAX_BYTES = 10 * 1024 * 1024;
+export const DEFAULT_MAX_BYTES = 10 * 1024 * 1024;
 
 const startsWith = (buffer, bytes, offset = 0) =>
   buffer.length >= offset + bytes.length && bytes.every((byte, i) => buffer[offset + i] === byte);
@@ -30,26 +30,39 @@ export function detectType(buffer) {
   return null;
 }
 
+// Why stored image bytes are not a valid attachment named `name`, or null when
+// they are: the bytes must be a supported image whose type matches the name's
+// extension, within the size limit.
+export function imageProblem(name, bytes, maxBytes = DEFAULT_MAX_BYTES) {
+  if (!ATTACHMENT_NAME.test(name)) return 'the name is not <uuid>.<png|jpg|gif|webp>';
+  const kind = detectType(bytes);
+  if (!kind) return 'the bytes are not a PNG, JPEG, GIF or WebP image';
+  if (TYPES[kind].ext !== name.slice(name.lastIndexOf('.') + 1)) return `the bytes are ${kind}, not .${name.slice(name.lastIndexOf('.') + 1)}`;
+  if (bytes.length > maxBytes) return `the image is larger than ${maxBytes} bytes`;
+  return null;
+}
+
+// Backup entries ({ name, data: base64 }) as { name, bytes }, or a
+// ValidationError naming the first invalid entry.
+export function validateBackupImages(entries, maxBytes = DEFAULT_MAX_BYTES) {
+  if (!Array.isArray(entries)) throw new ValidationError('attachments must be an array');
+  const seen = new Set();
+  return entries.map((entry, index) => {
+    const name = entry?.name;
+    const encoded = entry?.data;
+    if (typeof name !== 'string' || !ATTACHMENT_NAME.test(name) || seen.has(name)
+      || typeof encoded !== 'string' || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded)) {
+      throw new ValidationError(`attachments[${index}] is invalid`);
+    }
+    seen.add(name);
+    const bytes = Buffer.from(encoded, 'base64');
+    if (imageProblem(name, bytes, maxBytes)) throw new ValidationError(`attachments[${index}] has an invalid image or size`);
+    return { name, bytes };
+  });
+}
+
 export function createAttachments(dir, { maxBytes = DEFAULT_MAX_BYTES } = {}) {
-  function validateBackup(entries) {
-    if (!Array.isArray(entries)) throw new ValidationError('attachments must be an array');
-    const seen = new Set();
-    return entries.map((entry, index) => {
-      const name = entry?.name;
-      const encoded = entry?.data;
-      if (typeof name !== 'string' || !ATTACHMENT_NAME.test(name) || seen.has(name)
-        || typeof encoded !== 'string' || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded)) {
-        throw new ValidationError(`attachments[${index}] is invalid`);
-      }
-      seen.add(name);
-      const bytes = Buffer.from(encoded, 'base64');
-      const kind = detectType(bytes);
-      if (!kind || TYPES[kind].ext !== name.slice(name.lastIndexOf('.') + 1) || bytes.length > maxBytes) {
-        throw new ValidationError(`attachments[${index}] has an invalid image or size`);
-      }
-      return { name, bytes };
-    });
-  }
+  const validateBackup = (entries) => validateBackupImages(entries, maxBytes);
 
   return {
     maxBytes,

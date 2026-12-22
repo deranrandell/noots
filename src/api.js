@@ -76,6 +76,14 @@ export const keepNoteVersion = (id, revisionId, name) =>
 export const unkeepNoteVersion = (id, revisionId) =>
   request(`${revisionUrl(id, revisionId)}/keep`, { method: 'DELETE' });
 
+export const getPreferences = () => request('/api/preferences');
+export const updateUserPreferences = (patch) =>
+  request('/api/preferences', { method: 'PATCH', body: patch });
+export const updateNotePreferences = (id, patch) =>
+  request(`${noteUrl(id)}/preferences`, { method: 'PATCH', body: patch });
+export const importPreferences = (preferences) =>
+  request('/api/preferences/import', { method: 'POST', body: preferences });
+
 export const listTags = () => request('/api/tags');
 export const listTitles = () => request('/api/titles');
 export const listTasks = () => request('/api/tasks');

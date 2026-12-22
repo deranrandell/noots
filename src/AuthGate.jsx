@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { authConfig, currentAccount, setCsrfToken, signIn, signOut, signUp } from './api.js';
+import { clearPreferences, flushPreferences, loadPreferences } from './lib/preferences.js';
 import App from './App.jsx';
 
 export default function AuthGate() {
@@ -19,11 +20,12 @@ export default function AuthGate() {
       })
       .catch(() => {});
     currentAccount()
-      .then((result) => {
-        if (active) {
-          setCsrfToken(result.csrf);
-          setAccount(result.user);
-        }
+      .then(async (result) => {
+        if (!active) return;
+        setCsrfToken(result.csrf);
+        // Preferences come from the server, so load them before the app reads them.
+        await loadPreferences();
+        if (active) setAccount(result.user);
       })
       .catch((err) => {
         if (active && err.status !== 401) setError(err.message);
@@ -33,6 +35,7 @@ export default function AuthGate() {
       });
     const expired = () => {
       setCsrfToken('');
+      clearPreferences();
       setAccount(null);
     };
     window.addEventListener('noot:auth-expired', expired);
@@ -48,6 +51,7 @@ export default function AuthGate() {
     try {
       const result = await (register ? signUp(email, password) : signIn(email, password));
       setCsrfToken(result.csrf);
+      await loadPreferences();
       setAccount(result.user);
       setPassword('');
     } catch (err) {
@@ -57,8 +61,10 @@ export default function AuthGate() {
     }
   };
   const logout = async () => {
+    await flushPreferences();
     await signOut();
     setCsrfToken('');
+    clearPreferences();
     setAccount(null);
   };
   if (loading)
@@ -88,7 +94,7 @@ export default function AuthGate() {
           <input
             type="password"
             autoComplete={register ? 'new-password' : 'current-password'}
-            minLength={register ? 12 : undefined}
+            // minLength={register ? 12 : undefined}
             required
             value={password}
             onChange={(event) => setPassword(event.target.value)}
