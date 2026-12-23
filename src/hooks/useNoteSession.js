@@ -1,36 +1,76 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createNote, getNote, getNoteOrNull, updateNote } from '../api.js';
+import { isRetryable, retryDelay } from '../lib/save-status.js';
+
+const browserOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
+
+// fetch's own message ("Failed to fetch") does not say what happened to the edits.
+const UNREACHABLE =
+  "Couldn't reach the server. Your edits are kept in this window and will be saved when it is back.";
+const explained = (error) => (error instanceof TypeError ? new Error(UNREACHABLE) : error);
 
 // The server copy is the save baseline; the draft is the controlled editor
 // value. Refs let an in-flight save see edits made before its response arrives.
+//
+// A failed save is kept in `failure` until a save succeeds or another note
+// loads: { retryAt, offline }. Failures worth retrying are tried again after
+// 2s, 4s, 8s and so on (at most 30s), and at once when the connection comes
+// back or the window regains focus. Only the first failure in a row is reported.
 export function useNoteSession({ onSaved, onError }) {
   const [note, setNote] = useState(null);
   const [draft, setDraft] = useState(null);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [conflict, setConflict] = useState(null);
+  const [failure, setFailure] = useState(null);
+  const [online, setOnline] = useState(() => !browserOffline());
   const noteRef = useRef(null);
   const draftRef = useRef(null);
   const dirtyRef = useRef(false);
   const conflictRef = useRef(null);
   const versionRef = useRef(0);
   const taskRef = useRef(null);
+  const failuresRef = useRef(0);
   const onSavedRef = useRef(onSaved);
   const onErrorRef = useRef(onError);
   onSavedRef.current = onSaved;
   onErrorRef.current = onError;
 
-  const load = useCallback((next) => {
-    noteRef.current = next;
-    draftRef.current = next;
-    dirtyRef.current = false;
-    conflictRef.current = null;
-    versionRef.current++;
-    setNote(next);
-    setDraft(next);
-    setDirty(false);
-    setConflict(null);
+  const clearFailure = useCallback(() => {
+    failuresRef.current = 0;
+    setFailure(null);
   }, []);
+
+  const recordFailure = useCallback((error) => {
+    failuresRef.current++;
+    const retryable = isRetryable(error);
+    const offline = retryable && browserOffline();
+    setFailure({
+      retryAt: retryable && !offline ? Date.now() + retryDelay(failuresRef.current) : null,
+      offline,
+    });
+  }, []);
+
+  // For saves nobody is waiting on: automatic and retried ones.
+  const reportFailure = useCallback((error) => {
+    if (failuresRef.current <= 1) onErrorRef.current?.(explained(error));
+  }, []);
+
+  const load = useCallback(
+    (next) => {
+      noteRef.current = next;
+      draftRef.current = next;
+      dirtyRef.current = false;
+      conflictRef.current = null;
+      versionRef.current++;
+      setNote(next);
+      setDraft(next);
+      setDirty(false);
+      setConflict(null);
+      clearFailure();
+    },
+    [clearFailure],
+  );
 
   const edit = useCallback((patch) => {
     if (!draftRef.current) return;
@@ -84,15 +124,19 @@ export function useNoteSession({ onSaved, onError }) {
     try {
       const result = await task;
       succeeded = result === true;
+      if (succeeded && noteRef.current?.id === id) clearFailure();
       return result;
+    } catch (error) {
+      if (noteRef.current?.id === id) recordFailure(error);
+      throw explained(error);
     } finally {
       if (taskRef.current === task) taskRef.current = null;
       setSaving(false);
       if (succeeded && dirtyRef.current && !conflictRef.current && noteRef.current?.id === id) {
-        queueMicrotask(() => save().catch((error) => onErrorRef.current?.(error)));
+        queueMicrotask(() => save().catch(reportFailure));
       }
     }
-  }, []);
+  }, [clearFailure, recordFailure, reportFailure]);
 
   const flush = useCallback(async () => {
     while (dirtyRef.current || taskRef.current) {
@@ -153,10 +197,44 @@ export function useNoteSession({ onSaved, onError }) {
   useEffect(() => {
     if (!dirty || conflict) return undefined;
     const timer = setTimeout(() => {
-      save().catch((error) => onErrorRef.current?.(error));
+      save().catch(reportFailure);
     }, 750);
     return () => clearTimeout(timer);
-  }, [draft, dirty, conflict, save]);
+  }, [draft, dirty, conflict, save, reportFailure]);
+
+  // The next automatic try after a failure that retrying can fix.
+  useEffect(() => {
+    if (!failure || failure.retryAt == null || conflict) return undefined;
+    const timer = setTimeout(
+      () => save().catch(reportFailure),
+      Math.max(0, failure.retryAt - Date.now()),
+    );
+    return () => clearTimeout(timer);
+  }, [failure, conflict, save, reportFailure]);
+
+  // Try again at once when the connection or the user comes back.
+  useEffect(() => {
+    const retryNow = () => {
+      if (failuresRef.current && dirtyRef.current && !conflictRef.current)
+        save().catch(reportFailure);
+    };
+    const connected = () => {
+      setOnline(true);
+      retryNow();
+    };
+    const disconnected = () => setOnline(false);
+    window.addEventListener('online', connected);
+    window.addEventListener('offline', disconnected);
+    window.addEventListener('focus', retryNow);
+    return () => {
+      window.removeEventListener('online', connected);
+      window.removeEventListener('offline', disconnected);
+      window.removeEventListener('focus', retryNow);
+    };
+  }, [save, reportFailure]);
+
+  // "Retry now": the caller reports the outcome.
+  const retry = useCallback(() => save(), [save]);
 
   useEffect(() => {
     if (!dirty && !saving) return undefined;
@@ -171,6 +249,9 @@ export function useNoteSession({ onSaved, onError }) {
     dirty,
     saving,
     conflict,
+    failure,
+    online,
+    retry,
     load,
     edit,
     save,

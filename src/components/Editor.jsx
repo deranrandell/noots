@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { cx } from '../lib/cx.js';
 import { extractOutline, toggleTask } from '../lib/markdown.js';
-import { dateLabel, imageFiles } from '../lib/format.js';
+import { imageFiles } from '../lib/format.js';
 import { formatEditor } from '../lib/editor-format.js';
 import { noteStats } from '../lib/note-stats.js';
 import { getSetting, setSetting } from '../lib/preferences.js';
+import { saveLabel } from '../lib/save-status.js';
 import BacklinksPanel from './BacklinksPanel.jsx';
 import EditorViewTools from './EditorViewTools.jsx';
 import FormattingToolbar from './FormattingToolbar.jsx';
@@ -17,11 +18,20 @@ import TagInput from './TagInput.jsx';
 const MARKDOWN_PLACEHOLDER = 'Start writing… Markdown is welcome.';
 const LATEX_PLACEHOLDER = 'Write prose with $inline$ math, or put \\frac{a}{b} on its own line.';
 
-// "Deleted …" for a trashed note, otherwise whether the latest edit is saved.
-function saveLabel({ draft, note, dirty, saving }) {
-  if (draft.deletedAt) return `Deleted ${dateLabel(draft.deletedAt)}`;
-  if (dirty || saving) return 'Saving…';
-  return `Saved ${dateLabel(note.updatedAt)}`;
+// The current time, ticking each second while a retry countdown is shown.
+function useCountdownClock(failure) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (failure?.retryAt == null) return undefined;
+    const tick = () => setNow(Date.now());
+    const first = setTimeout(tick, 0);
+    const timer = setInterval(tick, 1000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+    };
+  }, [failure]);
+  return now;
 }
 
 export default function Editor({
@@ -30,6 +40,9 @@ export default function Editor({
   dirty,
   saving,
   conflict,
+  failure,
+  online,
+  onRetry,
   onEdit,
   onSave,
   onKeepMine,
@@ -66,6 +79,8 @@ export default function Editor({
   const [outlineOpen, setOutlineOpen] = useState(false);
   const bodyRef = useRef(null);
   const fileRef = useRef(null);
+  const now = useCountdownClock(failure);
+  const notSaved = Boolean(failure && dirty && !saving && !draft.deletedAt);
 
   // Each note remembers its own view; a locked note is always a preview.
   useEffect(() => {
@@ -217,6 +232,7 @@ export default function Editor({
           <NoteBanners
             draft={draft}
             conflict={conflict}
+            offline={!online}
             onRecover={onRecover}
             onPurge={onPurge}
             onUnarchive={onUnarchive}
@@ -247,8 +263,18 @@ export default function Editor({
               onChange={(next) => onEdit({ tags: next })}
             />
             <div className="save-meta flex basis-[200px] flex-col items-end gap-0.5 text-right mobile:basis-full mobile:items-start mobile:text-left">
-              <span id="updated-label" className={dirty || saving ? 'is-busy' : ''}>
-                {saveLabel({ draft, note, dirty, saving })}
+              <span className="save-state flex max-w-full items-center gap-1.5">
+                <span
+                  id="updated-label"
+                  className={notSaved ? 'is-failed' : dirty || saving ? 'is-busy' : ''}
+                >
+                  {saveLabel({ draft, note, dirty, saving, failure, now })}
+                </span>
+                {notSaved && (
+                  <button type="button" className="retry-save" onClick={onRetry}>
+                    Retry now
+                  </button>
+                )}
               </span>
               <span id="stats" className="stats">
                 {noteStats(draft.body)}

@@ -2,10 +2,11 @@ import Banner from './Banner.jsx';
 import Icon from './Icon.jsx';
 
 // The notices that can sit above a note's title. A trashed note never shows
-// the archived notice; the conflict notice can appear alongside either.
+// the archived notice; the conflict and offline notices can appear alongside either.
 export default function NoteBanners({
   draft,
   conflict,
+  offline,
   onRecover,
   onPurge,
   onUnarchive,
@@ -14,6 +15,14 @@ export default function NoteBanners({
 }) {
   return (
     <>
+      {offline && (
+        <Banner
+          name="offline-banner"
+          role="status"
+          tone="danger"
+          message="You're offline. Edits are kept in this window and save when you reconnect, so keep it open until then."
+        />
+      )}
       {draft.deletedAt && (
         <Banner
           name="trash-banner"

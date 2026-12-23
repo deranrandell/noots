@@ -17,7 +17,7 @@
   html, body { height: auto; overflow: visible; }
   body { display: block; background: #fff; color: #111; }
   .workspace { zoom: 1; }
-  .sidebar, .editor-status, .note-tools, .trash-banner, .conflict-bar, .archived-banner,
+  .sidebar, .editor-status, .note-tools, .trash-banner, .conflict-bar, .archived-banner, .offline-banner,
   .note-subline, .editor-tools, .outline-panel, #title, #body, .toast, dialog, #empty { display: none !important; }
   main, .workspace, #editor { display: block; background: #fff; }
   .editor-content { display: block; width: auto; margin: 0; padding: 0; }

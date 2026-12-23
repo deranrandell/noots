@@ -53,8 +53,22 @@ export default function App({ onLogout, account }) {
   const list = useNoteList({ enabled: true, onError });
   const { notes, tags, titles, query, view, selectedTags, refreshList, refreshAll } = list;
   const session = useNoteSession({ onSaved: refreshAll, onError });
-  const { note, draft, dirty, saving, conflict, edit, save, flush, keepMine, reloadTheirs, sync } =
-    session;
+  const {
+    note,
+    draft,
+    dirty,
+    saving,
+    conflict,
+    failure,
+    online,
+    retry,
+    edit,
+    save,
+    flush,
+    keepMine,
+    reloadTheirs,
+    sync,
+  } = session;
   const currentId = draft?.id || null;
   const {
     locked,
@@ -204,6 +218,9 @@ export default function App({ onLogout, account }) {
             dirty={dirty}
             saving={saving}
             conflict={conflict}
+            failure={failure}
+            online={online}
+            onRetry={() => runWithErrorHandling(retry)}
             onEdit={edit}
             onSave={() => runWithErrorHandling(save)}
             onKeepMine={() => runWithErrorHandling(keepMine)}

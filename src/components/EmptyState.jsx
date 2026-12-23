@@ -19,7 +19,7 @@ export default function EmptyState({ onCreate, onTheme, onSettings, onShortcuts,
         <Icon name="plus" />
         Create a note
       </button>
-      <small>Everything stays on this computer.</small>
+      <small>Saved to your account, on every device you sign in to.</small>
       <AppTools onTheme={onTheme} onSettings={onSettings} onShortcuts={onShortcuts} theme={theme} />
     </div>
   );

@@ -34,6 +34,9 @@ main, .workspace { display: flex; flex: 1; min-width: 0; min-height: 0; backgrou
 #empty .workspace-tools { align-items: center; margin-top: 4px; padding-bottom: 0; }
 #empty .workspace-tools .section-label { display: none; }
 #updated-label.is-busy { color: var(--accent-strong); }
+#updated-label.is-failed { color: var(--danger); font-weight: 650; }
+.retry-save { flex: none; min-height: 22px; padding: 1px 7px; border-color: var(--danger); color: var(--danger); font-size: .68rem; font-weight: 650; }
+.retry-save:hover { border-color: var(--danger); background: var(--soft); }
 :is(#focus-button, #favorite-button)[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); color: var(--accent-strong); }
 .editor-content {
   display: flex;
