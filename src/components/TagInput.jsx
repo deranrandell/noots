@@ -51,6 +51,8 @@ export default function TagInput({ noteId, revision, value, available, readOnly,
         readOnly={readOnly}
         placeholder="Add tags, separated by commas"
         autoComplete="off"
+        autoCorrect="off"
+        spellCheck={false}
         role="combobox"
         aria-autocomplete="list"
         aria-haspopup="listbox"

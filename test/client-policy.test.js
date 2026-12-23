@@ -17,7 +17,7 @@ test('unpackaged desktop can use an explicit loopback development server', () =>
 });
 
 test('desktop window isolates remote web content and only opens safe external links', () => {
-  assert.deepEqual(windowOptions().webPreferences, { contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true });
+  assert.deepEqual(windowOptions().webPreferences, { contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, spellcheck: true });
   assert.equal(externalUrl('https://other.example.com', 'https://notes.example.com'), true);
   assert.equal(externalUrl('https://notes.example.com', 'https://notes.example.com'), false);
   assert.equal(allowedNavigation('https://notes.example.com/api/notes', 'https://notes.example.com'), true);

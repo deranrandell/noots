@@ -226,6 +226,18 @@ test('the theme can follow the system and the text size is one of the offered si
   for (const textSize of [90, 113, '125', 1.25]) await assert.rejects(prefs.update({ textSize }), ValidationError);
 });
 
+test('writing assistance choices are booleans owned by the account', async () => {
+  const { db, user } = await fresh();
+  const alice = createDbPreferences(db, user('alice@example.test'));
+  const bob = createDbPreferences(db, user('bob@example.test'));
+  assert.deepEqual(await alice.update({ spellcheck: false, autocorrect: true }), {
+    autocorrect: true, spellcheck: false,
+  });
+  assert.deepEqual(await bob.get(), { user: {}, notes: {} });
+  await assert.rejects(alice.update({ spellcheck: 'false' }), ValidationError);
+  await assert.rejects(alice.update({ autocorrect: 0 }), ValidationError);
+});
+
 test('browser preferences import per setting and never overwrite stored values', async () => {
   const { db, user } = await fresh();
   const alice = user('alice@example.test');

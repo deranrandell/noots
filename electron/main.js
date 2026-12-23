@@ -2,6 +2,7 @@ import { app, BrowserWindow, dialog, Menu, shell } from 'electron';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { serverOrigin, windowOptions, externalUrl, allowedNavigation } from './client-policy.js';
+import { editorContextMenuTemplate } from './spellcheck-menu.js';
 
 function configuredUrl() {
   const config = JSON.parse(readFileSync(join(app.getAppPath(), 'electron', 'server-url.json'), 'utf8'));
@@ -42,6 +43,10 @@ else {
       };
       window.webContents.on('will-navigate', guardNavigation);
       window.webContents.on('will-redirect', guardNavigation);
+      window.webContents.on('context-menu', (_event, params) => {
+        const template = editorContextMenuTemplate(params, window.webContents);
+        if (template.length) Menu.buildFromTemplate(template).popup({ window });
+      });
       window.webContents.session.setPermissionRequestHandler((_contents, permission, callback) => {
         callback(permission === 'clipboard-sanitized-write');
       });

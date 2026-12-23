@@ -10,6 +10,8 @@ const titleKey = (title) => title.trim().toLowerCase();
 export default function Preview({
   body,
   renderType,
+  spellCheckEnabled,
+  autoCorrectEnabled,
   readOnly,
   titles,
   onBodyChange,
@@ -80,7 +82,8 @@ export default function Preview({
       hidden={hidden}
       contentEditable={!readOnly && renderType === 'markdown'}
       suppressContentEditableWarning
-      spellCheck
+      spellCheck={spellCheckEnabled}
+      autoCorrect={autoCorrectEnabled && renderType === 'markdown' ? 'on' : 'off'}
       aria-label={
         renderType === 'latex'
           ? 'Rendered LaTeX preview, edit in Raw or Split view'

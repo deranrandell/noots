@@ -114,6 +114,8 @@ export default function Sidebar({
             onChange={(event) => onQuery(event.target.value)}
             placeholder="Search all notes"
             autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
           />
           <kbd>{searchHint(clientKind(navigator))}</kbd>
         </div>

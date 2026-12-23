@@ -75,6 +75,8 @@ export default function Editor({
 }) {
   const readOnly = Boolean(draft.deletedAt) || locked;
   const isLatex = draft.renderType === 'latex';
+  const spellCheckEnabled = getSetting('noot-spellcheck', 'true') !== 'false';
+  const autoCorrectEnabled = getSetting('noot-autocorrect', 'true') !== 'false';
   const [view, setView] = useState('write');
   const [outlineOpen, setOutlineOpen] = useState(false);
   const bodyRef = useRef(null);
@@ -250,6 +252,8 @@ export default function Editor({
             placeholder="Untitled note"
             aria-label="Note title"
             autoComplete="off"
+            autoCorrect={autoCorrectEnabled ? 'on' : 'off'}
+            spellCheck={spellCheckEnabled}
             readOnly={readOnly}
           />
           <div className="note-subline my-2 mb-3 flex items-center gap-[9px] mobile:flex-wrap">
@@ -331,13 +335,16 @@ export default function Editor({
               hidden={view === 'preview'}
               readOnly={readOnly}
               placeholder={isLatex ? LATEX_PLACEHOLDER : MARKDOWN_PLACEHOLDER}
-              spellCheck
+              spellCheck={spellCheckEnabled}
+              autoCorrect={autoCorrectEnabled && !isLatex ? 'on' : 'off'}
               onChange={(event) => onEdit({ body: event.target.value })}
               onPaste={handlePaste}
             />
             <Preview
               body={draft.body}
               renderType={draft.renderType}
+              spellCheckEnabled={spellCheckEnabled}
+              autoCorrectEnabled={autoCorrectEnabled}
               readOnly={readOnly}
               titles={titles}
               onBodyChange={(body) => onEdit({ body })}

@@ -37,6 +37,8 @@ export default function SettingsDialog({
   const [renderType, setRenderType] = useState('markdown');
   const [themeChoice, setThemeChoice] = useState('system');
   const [textSize, setTextSize] = useState(String(DEFAULT_TEXT_SIZE));
+  const [spellCheckEnabled, setSpellCheckEnabled] = useState(true);
+  const [autoCorrectEnabled, setAutoCorrectEnabled] = useState(true);
   const [busy, setBusy] = useState(false);
   const importRef = useRef(null);
   useEffect(() => {
@@ -47,6 +49,8 @@ export default function SettingsDialog({
       );
       setThemeChoice(themeSetting);
       setTextSize(savedTextSize());
+      setSpellCheckEnabled(getSetting('noot-spellcheck', 'true') !== 'false');
+      setAutoCorrectEnabled(getSetting('noot-autocorrect', 'true') !== 'false');
     }
   }, [open, themeSetting]);
   // Theme, colours and text size are previewed as they change, and put back on Cancel.
@@ -71,6 +75,8 @@ export default function SettingsDialog({
     setSetting('noot-colors', JSON.stringify(colors));
     setSetting('noot-default-render-type', renderType);
     setSetting('noot-text-size', textSize);
+    setSetting('noot-spellcheck', spellCheckEnabled);
+    setSetting('noot-autocorrect', autoCorrectEnabled);
     onThemeSetting(themeChoice);
     onClose();
   };
@@ -138,6 +144,34 @@ export default function SettingsDialog({
               <option value="latex">LaTeX</option>
             </select>
           </label>
+        </SettingsSection>
+        <SettingsSection
+          title="Writing"
+          hint="Use your device's spelling tools while editing notes."
+        >
+          <div className="grid gap-2 text-[.82rem]">
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                className="size-4 accent-noot-accent"
+                checked={spellCheckEnabled}
+                onChange={(event) => setSpellCheckEnabled(event.target.checked)}
+              />
+              Spellcheck
+            </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                className="size-4 accent-noot-accent"
+                checked={autoCorrectEnabled}
+                onChange={(event) => setAutoCorrectEnabled(event.target.checked)}
+              />
+              Autocorrect
+            </label>
+          </div>
+          <small className="settings-note">
+            Autocorrect applies to titles and Markdown where your device supports it.
+          </small>
         </SettingsSection>
         <SettingsSection
           title="Appearance"

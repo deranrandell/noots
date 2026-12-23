@@ -124,4 +124,6 @@ For the built AppImage, use `NOOT_URL=https://your-noot-domain ./release/noot-1.
 
 Edits save automatically. If two clients edit the same note, they can choose **Keep mine** or **Reload theirs**. Notes, images and preferences are shared across clients. Each browser imports its old local preferences on first sign-in; other clients see changes after reloading. If a save fails, the note shows **Not saved** and retries automatically; keep the window open until it saves. **Settings → Appearance** sets the theme (Match system, Light or Dark) and the text size. It also offers eight paired light and dark palettes with previews and custom accent, page and ink colours.
 
+Right-click a misspelled word in Electron for suggestions. **Settings → Writing** has separate Spellcheck and Autocorrect switches. Autocorrect applies to titles and Markdown where supported; raw LaTeX, tags and search stay off.
+
 Limits: no email verification or password reset. The sign-in screen uses the last shown theme or the system setting. Import and backup require a filesystem that supports hard links; large image saves may briefly delay other requests. A live HTTPS and installed-app smoke test remains for the target server and operating system.

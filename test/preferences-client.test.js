@@ -106,6 +106,22 @@ test('the text size is read as text and stored on the server as a number', async
   assert.equal(getSetting('noot-text-size', '112'), '140');
 });
 
+test('spellcheck and autocorrect default on and save independently as booleans', async () => {
+  await loadPreferences();
+  assert.equal(getSetting('noot-spellcheck', 'true'), 'true');
+  assert.equal(getSetting('noot-autocorrect', 'true'), 'true');
+  calls = [];
+  setSetting('noot-spellcheck', false);
+  setSetting('noot-autocorrect', false);
+  await flushPreferences();
+  assert.deepEqual(calls, [
+    { method: 'PATCH', path: '/api/preferences', body: { spellcheck: false } },
+    { method: 'PATCH', path: '/api/preferences', body: { autocorrect: false } },
+  ]);
+  assert.equal(getSetting('noot-spellcheck', 'true'), 'false');
+  assert.equal(getSetting('noot-autocorrect', 'true'), 'false');
+});
+
 test('when preferences cannot be loaded the app uses defaults and does not overwrite stored values', async () => {
   failReads = true;
   local.set('noot-theme', 'dark');

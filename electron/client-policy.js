@@ -12,7 +12,7 @@ export function serverOrigin(value, { allowLocalHttp = false } = {}) {
 export function windowOptions() {
   return {
     width: 1280, height: 800, minWidth: 720, minHeight: 500, show: false,
-    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true },
+    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, spellcheck: true },
   };
 }
 

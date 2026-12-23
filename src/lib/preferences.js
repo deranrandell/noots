@@ -11,6 +11,8 @@ const USER_KEYS = {
   'noot-default-render-type': 'defaultRenderType',
   'noot-view': 'defaultView',
   'noot-text-size': 'textSize',
+  'noot-spellcheck': 'spellcheck',
+  'noot-autocorrect': 'autocorrect',
 };
 const NOTE_PREFIXES = { 'noot-view:': 'view', 'noot-lock:': 'locked' };
 
@@ -30,6 +32,7 @@ function locate(key) {
 // Settings are read and written as strings, as in localStorage; the server stores typed values.
 function typed(name, text) {
   if (name === 'locked') return text === '1';
+  if (name === 'spellcheck' || name === 'autocorrect') return text === 'true';
   if (name === 'textSize') return Number(text);
   if (name !== 'colors') return text;
   try { return JSON.parse(text); } catch { return text; }

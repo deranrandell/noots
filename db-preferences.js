@@ -6,6 +6,7 @@ import { sql, transaction } from './db.js';
 
 const isPlainObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const oneOf = (...options) => (value) => options.includes(value);
+const boolean = (value) => typeof value === 'boolean';
 const view = oneOf('write', 'split', 'preview');
 const hex = (value) => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
 const palette = (value) => isPlainObject(value)
@@ -22,6 +23,8 @@ export const USER_PREFERENCES = {
   defaultView: view,
   // Percent of the browser's own size; 112 is the default.
   textSize: oneOf(...TEXT_SIZES),
+  spellcheck: boolean,
+  autocorrect: boolean,
 };
 export const NOTE_PREFERENCES = {
   view,
