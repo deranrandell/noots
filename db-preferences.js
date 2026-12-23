@@ -13,11 +13,15 @@ const palette = (value) => isPlainObject(value)
 const colours = (value) => isPlainObject(value)
   && Object.entries(value).every(([mode, chosen]) => ['light', 'dark'].includes(mode) && palette(chosen));
 
+export const TEXT_SIZES = [100, 112, 125, 140];
+
 export const USER_PREFERENCES = {
-  theme: oneOf('light', 'dark'),
+  theme: oneOf('system', 'light', 'dark'),
   colors: colours,
   defaultRenderType: oneOf('markdown', 'latex'),
   defaultView: view,
+  // Percent of the browser's own size; 112 is the default.
+  textSize: oneOf(...TEXT_SIZES),
 };
 export const NOTE_PREFERENCES = {
   view,

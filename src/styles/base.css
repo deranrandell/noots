@@ -4,16 +4,17 @@
    the `noot-*` Tailwind colours or var(). */
 :root {
   color-scheme: light;
-  --bg: #f6f5f0;
-  --sidebar: #efeee8;
-  --surface: #fffefa;
-  --soft: #f8f7f2;
-  --border: #e1dfd6;
-  --text: #292c27;
-  --muted: #646d63;
-  --accent: #4f6953;
-  --accent-strong: #39513d;
-  --accent-wash: #e7eee5;
+  --bg: #f6f7f2;
+  --sidebar: #eff0eb;
+  --surface: #fcfcfa;
+  --soft: #f8f9f5;
+  --border: #dbddd8;
+  --text: #252d27;
+  --muted: #686e68;
+  --accent: #416a4d;
+  --accent-strong: #375a41;
+  --on-accent: #ffffff;
+  --accent-wash: #e4e9e2;
   --danger: #af5048;
   --shadow: 0 18px 48px rgb(32 38 31 / 12%);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -21,18 +22,39 @@
 
 body[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #181d19;
-  --sidebar: #202621;
-  --surface: #252c26;
-  --soft: #202621;
-  --border: #3a453b;
-  --text: #edf0e9;
-  --muted: #a7b1a5;
-  --accent: #a1c4a3;
-  --accent-strong: #b6d4b7;
-  --accent-wash: #36493a;
+  --bg: #171e19;
+  --sidebar: #202721;
+  --surface: #272e29;
+  --soft: #222924;
+  --border: #3e443f;
+  --text: #edf3eb;
+  --muted: #a0a69f;
+  --accent: #a1cbaa;
+  --accent-strong: #a8cfb0;
+  --on-accent: #171e19;
+  --accent-wash: #3a493d;
   --danger: #e69b91;
   --shadow: 0 18px 48px rgb(0 0 0 / 30%);
+}
+/* Before main.jsx sets a theme, follow the system, so a dark system never
+   flashes the light page first. Keep in step with the block above. */
+@media (prefers-color-scheme: dark) {
+  body:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #171e19;
+    --sidebar: #202721;
+    --surface: #272e29;
+    --soft: #222924;
+    --border: #3e443f;
+    --text: #edf3eb;
+    --muted: #a0a69f;
+    --accent: #a1cbaa;
+    --accent-strong: #a8cfb0;
+    --on-accent: #171e19;
+    --accent-wash: #3a493d;
+    --danger: #e69b91;
+    --shadow: 0 18px 48px rgb(0 0 0 / 30%);
+  }
 }
 
 * { box-sizing: border-box; }
@@ -45,9 +67,12 @@ body {
 }
 [hidden] { display: none !important; }
 #root { @apply flex h-full min-h-0 w-full; }
-/* The whole app is shown slightly enlarged (it reads better that way at 100%
-   browser zoom). The breakpoints below are scaled to match. */
-.sidebar, .workspace, dialog, .toast { zoom: 1.12; }
+/* The app is drawn at the text size chosen in Settings, 112% by default (it
+   reads better that way at 100% browser zoom); lib/preferences.js sets
+   --app-zoom. The note menu (#note-context-menu) sits on <body> and is
+   positioned in unzoomed page coordinates, so it is left out. The breakpoints
+   below are scaled for the default size. */
+.sidebar, .workspace, dialog, .toast { zoom: var(--app-zoom, 1.12); }
 button, input, textarea, select { font: inherit; }
 button {
   @apply inline-flex min-h-9 cursor-pointer items-center justify-center gap-[.4rem] rounded-[9px] border border-noot-border bg-noot-surface px-[.8rem] py-[.42rem] text-noot-text;
@@ -58,10 +83,9 @@ button:active { transform: translateY(1px); }
 button:disabled { @apply cursor-not-allowed opacity-55; }
 :is(button, input, textarea, select, a, summary):focus-visible { @apply outline-2 outline-offset-2 outline-noot-accent; }
 button.primary, button[type="submit"], #new-note {
-  @apply border-noot-accent-strong bg-noot-accent-strong text-noot-surface;
+  @apply border-noot-accent-strong bg-noot-accent-strong text-noot-on-accent;
   font-weight: 650;
 }
-body[data-theme="dark"] :is(button.primary, button[type="submit"], #new-note) { color: #19281c; }
 button.primary:hover, button[type="submit"]:hover, #new-note:hover { filter: brightness(1.1); }
 button.danger { @apply text-noot-danger; }
 button.danger:hover { @apply border-noot-danger; }

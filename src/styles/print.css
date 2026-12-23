@@ -1,18 +1,20 @@
 /* Print: only the open note's title and rendered body, always in light colours */
 @media print {
-  :root, body[data-theme="dark"] {
+  :root, body {
     color-scheme: light;
-    --bg: #fff;
-    --sidebar: #fff;
-    --surface: #fff;
-    --soft: #fff;
-    --border: #c8c8c8;
-    --text: #111;
-    --muted: #555;
-    --accent: #3b5340;
-    --accent-strong: #2c3f2f;
-    --accent-wash: #eee;
-    --shadow: none;
+    /* Theme colours are applied inline; print always uses light ink and paper. */
+    --bg: #fff !important;
+    --sidebar: #fff !important;
+    --surface: #fff !important;
+    --soft: #fff !important;
+    --border: #c8c8c8 !important;
+    --text: #111 !important;
+    --muted: #555 !important;
+    --accent: #3b5340 !important;
+    --accent-strong: #2c3f2f !important;
+    --on-accent: #fff !important;
+    --accent-wash: #eee !important;
+    --shadow: none !important;
   }
   html, body { height: auto; overflow: visible; }
   body { display: block; background: #fff; color: #111; }

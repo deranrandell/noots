@@ -7,10 +7,9 @@ const colorLabel = (key) => (key === 'bg' ? 'Background' : key[0].toUpperCase() 
 // `onChange` so the dialog can preview it before it is saved.
 export default function ColorModeSettings({ mode, colors, onChange }) {
   const presets = COLOR_PRESETS[mode];
+  const selectedPreset = presetFor(mode, colors);
 
-  const applyPreset = (event) => {
-    const preset = presets.find((item) => item.name === event.target.value);
-    if (!preset) return;
+  const applyPreset = (preset) => {
     onChange({
       ...colors,
       [mode]: Object.fromEntries(COLOR_KEYS.map((key) => [key, preset[key]])),
@@ -29,13 +28,40 @@ export default function ColorModeSettings({ mode, colors, onChange }) {
       <h4>{mode}</h4>
       <label className="preset-row pb-2">
         Preset
-        <select value={presetFor(mode, colors)} onChange={applyPreset}>
+        <select
+          value={selectedPreset}
+          onChange={(event) => {
+            const preset = presets.find((item) => item.name === event.target.value);
+            if (preset) applyPreset(preset);
+          }}
+        >
           <option value="">Custom</option>
           {presets.map((preset) => (
             <option key={preset.name}>{preset.name}</option>
           ))}
         </select>
       </label>
+      <div className="preset-swatches" role="group" aria-label={`${mode} color presets`}>
+        {presets.map((preset) => (
+          <button
+            key={preset.name}
+            type="button"
+            className="preset-swatch"
+            title={preset.name}
+            aria-label={`Use ${preset.name} colors for ${mode} theme`}
+            aria-pressed={selectedPreset === preset.name}
+            style={{
+              '--swatch-bg': preset.bg,
+              '--swatch-text': preset.text,
+              '--swatch-accent': preset.accent,
+            }}
+            onClick={() => applyPreset(preset)}
+          >
+            <span className="preset-swatch-accent" aria-hidden="true" />
+            <span aria-hidden="true">Aa</span>
+          </button>
+        ))}
+      </div>
       {COLOR_KEYS.map((key) => (
         <label key={key}>
           {colorLabel(key)}

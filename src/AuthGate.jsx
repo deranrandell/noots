@@ -70,14 +70,14 @@ export default function AuthGate() {
   if (loading)
     return (
       <main className="auth-screen">
-        <p>Opening noot…</p>
+        <p>Opening noots…</p>
       </main>
     );
   if (account) return <App key={account.id} account={account} onLogout={logout} />;
   return (
     <main className="auth-screen">
       <form className="auth-card" onSubmit={submit}>
-        <h1>noot</h1>
+        <h1>noots</h1>
         <p>{register ? 'Create your account' : 'Sign in to your notes'}</p>
         <label>
           Email

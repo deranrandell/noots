@@ -95,6 +95,17 @@ test('changes go to the server in order, only when the value changes, and never 
   assert.equal(local.size, 0);
 });
 
+test('the text size is read as text and stored on the server as a number', async () => {
+  server = { user: { textSize: 125 }, notes: {} };
+  await loadPreferences();
+  assert.equal(getSetting('noot-text-size', '112'), '125');
+  calls = [];
+  setSetting('noot-text-size', '140');
+  await flushPreferences();
+  assert.deepEqual(calls, [{ method: 'PATCH', path: '/api/preferences', body: { textSize: 140 } }]);
+  assert.equal(getSetting('noot-text-size', '112'), '140');
+});
+
 test('when preferences cannot be loaded the app uses defaults and does not overwrite stored values', async () => {
   failReads = true;
   local.set('noot-theme', 'dark');

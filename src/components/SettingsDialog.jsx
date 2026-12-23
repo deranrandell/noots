@@ -2,11 +2,21 @@ import { useEffect, useRef, useState } from 'react';
 import { downloadBackup, getNoteOrNull, importBackup } from '../api.js';
 import { saveBlobAs } from '../lib/download.js';
 import { plural } from '../lib/format.js';
-import { applyThemeColors, getSetting, loadColors, setSetting } from '../lib/preferences.js';
+import { DEFAULT_TEXT_SIZE, TEXT_SIZES, resolveTheme } from '../lib/appearance.js';
+import {
+  applyTextSize,
+  applyThemeColors,
+  getSetting,
+  loadColors,
+  setSetting,
+} from '../lib/preferences.js';
 import ColorModeSettings from './ColorModeSettings.jsx';
 import DialogActions from './DialogActions.jsx';
 import Modal from './Modal.jsx';
 import SettingsSection from './SettingsSection.jsx';
+
+const TEXT_SIZE_NAMES = { 100: 'Small', 112: 'Default', 125: 'Large', 140: 'Larger' };
+const savedTextSize = () => getSetting('noot-text-size', String(DEFAULT_TEXT_SIZE));
 
 export default function SettingsDialog({
   open,
@@ -14,6 +24,9 @@ export default function SettingsDialog({
   onLogout,
   account,
   theme,
+  themeSetting,
+  systemDark,
+  onThemeSetting,
   onDataChanged,
   currentId,
   flush,
@@ -22,6 +35,8 @@ export default function SettingsDialog({
 }) {
   const [colors, setColors] = useState({});
   const [renderType, setRenderType] = useState('markdown');
+  const [themeChoice, setThemeChoice] = useState('system');
+  const [textSize, setTextSize] = useState(String(DEFAULT_TEXT_SIZE));
   const [busy, setBusy] = useState(false);
   const importRef = useRef(null);
   useEffect(() => {
@@ -30,19 +45,33 @@ export default function SettingsDialog({
       setRenderType(
         getSetting('noot-default-render-type', 'markdown') === 'latex' ? 'latex' : 'markdown',
       );
+      setThemeChoice(themeSetting);
+      setTextSize(savedTextSize());
     }
-  }, [open]);
+  }, [open, themeSetting]);
+  // Theme, colours and text size are previewed as they change, and put back on Cancel.
   const cancel = () => {
     applyThemeColors(theme, loadColors());
+    applyTextSize(savedTextSize());
     onClose();
   };
   const previewColors = (next) => {
     setColors(next);
-    applyThemeColors(theme, next);
+    applyThemeColors(resolveTheme(themeChoice, systemDark), next);
+  };
+  const previewTheme = (next) => {
+    setThemeChoice(next);
+    applyThemeColors(resolveTheme(next, systemDark), colors);
+  };
+  const previewTextSize = (next) => {
+    setTextSize(next);
+    applyTextSize(next);
   };
   const save = () => {
     setSetting('noot-colors', JSON.stringify(colors));
     setSetting('noot-default-render-type', renderType);
+    setSetting('noot-text-size', textSize);
+    onThemeSetting(themeChoice);
     onClose();
   };
   const reloadNotes = async () => onDataChanged(currentId ? await getNoteOrNull(currentId) : null);
@@ -112,8 +141,28 @@ export default function SettingsDialog({
         </SettingsSection>
         <SettingsSection
           title="Appearance"
-          hint="Choose a preset or adjust the colours for each theme."
+          hint="Choose a theme and text size, then a preset or your own colours for each theme."
         >
+          <div className="appearance-fields mb-3 grid gap-2">
+            <label className="default-render-field flex items-center justify-between gap-3 text-[.82rem]">
+              Theme{' '}
+              <select value={themeChoice} onChange={(event) => previewTheme(event.target.value)}>
+                <option value="system">Match system</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+            </label>
+            <label className="default-render-field flex items-center justify-between gap-3 text-[.82rem]">
+              Text size{' '}
+              <select value={textSize} onChange={(event) => previewTextSize(event.target.value)}>
+                {TEXT_SIZES.map((size) => (
+                  <option key={size} value={String(size)}>
+                    {TEXT_SIZE_NAMES[size]} ({size}%)
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
           <div className="color-modes grid grid-cols-2 gap-3 mobile:grid-cols-1">
             {['light', 'dark'].map((mode) => (
               <ColorModeSettings key={mode} mode={mode} colors={colors} onChange={previewColors} />

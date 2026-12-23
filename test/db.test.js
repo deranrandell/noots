@@ -218,6 +218,14 @@ test('preferences are validated, kept per account and removed with their note', 
   assert.deepEqual((await prefs.get()).notes, {});
 });
 
+test('the theme can follow the system and the text size is one of the offered sizes', async () => {
+  const { db, user } = await fresh();
+  const prefs = createDbPreferences(db, user('alice@example.test'));
+  assert.deepEqual(await prefs.update({ theme: 'system', textSize: 125 }), { textSize: 125, theme: 'system' });
+  for (const textSize of [100, 112, 140]) assert.deepEqual(await prefs.update({ textSize }), { textSize, theme: 'system' });
+  for (const textSize of [90, 113, '125', 1.25]) await assert.rejects(prefs.update({ textSize }), ValidationError);
+});
+
 test('browser preferences import per setting and never overwrite stored values', async () => {
   const { db, user } = await fresh();
   const alice = user('alice@example.test');

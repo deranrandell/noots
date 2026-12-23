@@ -1,4 +1,5 @@
 import { getPreferences, importPreferences, updateNotePreferences, updateUserPreferences } from '../api.js';
+import { textSizeZoom } from './appearance.js';
 
 // Preferences are stored on the server, per account and per note, so the
 // browser and the desktop app share them. They are loaded once after sign-in
@@ -9,6 +10,7 @@ const USER_KEYS = {
   'noot-colors': 'colors',
   'noot-default-render-type': 'defaultRenderType',
   'noot-view': 'defaultView',
+  'noot-text-size': 'textSize',
 };
 const NOTE_PREFIXES = { 'noot-view:': 'view', 'noot-lock:': 'locked' };
 
@@ -28,10 +30,15 @@ function locate(key) {
 // Settings are read and written as strings, as in localStorage; the server stores typed values.
 function typed(name, text) {
   if (name === 'locked') return text === '1';
+  if (name === 'textSize') return Number(text);
   if (name !== 'colors') return text;
   try { return JSON.parse(text); } catch { return text; }
 }
-const asText = (name, value) => (name === 'locked' ? (value ? '1' : '') : name === 'colors' ? JSON.stringify(value) : value);
+function asText(name, value) {
+  if (name === 'locked') return value ? '1' : '';
+  if (name === 'colors') return JSON.stringify(value);
+  return String(value);
+}
 const valuesFor = ({ noteId }) => (noteId === undefined ? state.user : state.notes[noteId] ?? {});
 
 export function getSetting(key, fallback = '') {
@@ -129,18 +136,24 @@ export async function loadPreferences() {
 export const COLOR_KEYS = ['accent', 'bg', 'text'];
 export const COLOR_PRESETS = {
   light: [
-    { name: 'Sage (default)', accent: '#4f6953', bg: '#f6f5f0', text: '#292c27' },
-    { name: 'Paper', accent: '#3a5a8c', bg: '#fbfaf7', text: '#24272b' },
-    { name: 'Mist', accent: '#5b6b7c', bg: '#f2f4f6', text: '#1f2429' },
-    { name: 'Rose', accent: '#a0506a', bg: '#faf3f4', text: '#2b2326' },
-    { name: 'Sand', accent: '#8a6b3d', bg: '#f7f1e6', text: '#2b2620' },
+    { name: 'Sage (default)', accent: '#416a4d', bg: '#f6f7f2', text: '#252d27' },
+    { name: 'Paper', accent: '#3a6085', bg: '#fbfaf7', text: '#292d32' },
+    { name: 'Mist', accent: '#44677b', bg: '#eff3f5', text: '#243039' },
+    { name: 'Rose', accent: '#a14f68', bg: '#fbf3f5', text: '#33272e' },
+    { name: 'Sand', accent: '#80613c', bg: '#f8f2e8', text: '#322b24' },
+    { name: 'Lavender', accent: '#655798', bg: '#f6f3fb', text: '#2e2939' },
+    { name: 'Lagoon', accent: '#287176', bg: '#eff7f5', text: '#233333' },
+    { name: 'Terracotta', accent: '#9b5440', bg: '#fbf3ec', text: '#382b25' },
   ],
   dark: [
-    { name: 'Forest (default)', accent: '#a1c4a3', bg: '#181d19', text: '#edf0e9' },
-    { name: 'Charcoal', accent: '#9fb3c8', bg: '#1b1d20', text: '#e8eaed' },
-    { name: 'Midnight', accent: '#8fb4ff', bg: '#121622', text: '#e4e8f5' },
-    { name: 'Plum', accent: '#d1a3d8', bg: '#1d171f', text: '#efe8f0' },
-    { name: 'Ember', accent: '#e0a070', bg: '#1f1915', text: '#f1ebe4' },
+    { name: 'Forest (default)', accent: '#a1cbaa', bg: '#171e19', text: '#edf3eb' },
+    { name: 'Charcoal', accent: '#adc0d0', bg: '#1b1e22', text: '#edf0f2' },
+    { name: 'Midnight', accent: '#9db9fa', bg: '#111827', text: '#e9eefb' },
+    { name: 'Plum', accent: '#d7aedb', bg: '#211923', text: '#f3eaf3' },
+    { name: 'Ember', accent: '#e5ae80', bg: '#211a16', text: '#f3ece5' },
+    { name: 'Ocean', accent: '#85cbd2', bg: '#102024', text: '#e5f1f2' },
+    { name: 'Bordeaux', accent: '#e3a7b7', bg: '#26191e', text: '#f7ecf0' },
+    { name: 'Citrine', accent: '#d6c887', bg: '#221f17', text: '#f2efdf' },
   ],
 };
 const defaults = { light: COLOR_PRESETS.light[0], dark: COLOR_PRESETS.dark[0] };
@@ -148,6 +161,17 @@ const validHex = (value) => (/^#[0-9a-f]{6}$/i.test(value || '') ? value.toLower
 const parseHex = (value) => [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16));
 const mix = (a, b, amount) => '#' + parseHex(a).map((value, i) =>
   Math.round(value + (parseHex(b)[i] - value) * amount).toString(16).padStart(2, '0')).join('');
+const luminance = (hex) => {
+  const [red, green, blue] = parseHex(hex).map((channel) => {
+    const value = channel / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return red * 0.2126 + green * 0.7152 + blue * 0.0722;
+};
+const contrast = (a, b) => {
+  const [lighter, darker] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (lighter + 0.05) / (darker + 0.05);
+};
 
 export function loadColors() {
   try {
@@ -164,23 +188,37 @@ export function presetFor(mode, colors) {
   return COLOR_PRESETS[mode].find((preset) => COLOR_KEYS.every((key) => preset[key] === chosen[key]))?.name || '';
 }
 
-export function applyThemeColors(mode, colors) {
+// How much the app shell is enlarged (base.css reads --app-zoom): the saved
+// text size, or `value` while Settings previews another.
+export function applyTextSize(value = getSetting('noot-text-size')) {
+  document.documentElement.style.setProperty('--app-zoom', String(textSizeZoom(value)));
+}
+
+// Keep the surfaces related to the chosen background and text. Choose button
+// lettering from the accent itself, so warm and cool presets both read clearly.
+export function themeTokens(mode, colors) {
   const { accent, bg, text } = chosenColors(mode, colors);
   const dark = mode === 'dark';
-  const custom = COLOR_KEYS.some((key) => chosenColors(mode, colors)[key] !== defaults[mode][key]);
-  const values = {
+  const strong = mix(accent, dark ? '#ffffff' : '#000000', dark ? 0.07 : 0.15);
+  const darkInk = dark ? bg : text;
+  const onAccent = contrast(strong, '#ffffff') >= contrast(strong, darkInk) ? '#ffffff' : darkInk;
+  return {
     '--accent': accent, '--bg': bg, '--text': text,
-    '--accent-strong': mix(accent, dark ? '#ffffff' : '#000000', 0.25),
+    '--accent-strong': strong,
+    '--on-accent': onAccent,
     '--accent-wash': mix(accent, bg, dark ? 0.75 : 0.9),
     '--sidebar': mix(bg, text, dark ? 0.04 : 0.035),
-    '--soft': dark ? mix(bg, text, 0.04) : mix(bg, '#ffffff', 0.25),
-    '--surface': dark ? mix(bg, text, 0.06) : mix(bg, '#ffffff', 0.6),
-    '--border': mix(bg, text, dark ? 0.16 : 0.1),
-    '--muted': mix(text, bg, dark ? 0.3 : 0.4),
+    '--soft': dark ? mix(bg, text, 0.05) : mix(bg, '#ffffff', 0.26),
+    '--surface': dark ? mix(bg, text, 0.075) : mix(bg, '#ffffff', 0.65),
+    '--border': mix(bg, text, dark ? 0.18 : 0.13),
+    '--muted': mix(text, bg, dark ? 0.36 : 0.32),
+    '--shadow': dark ? '0 18px 48px rgb(0 0 0 / 30%)'
+      : `0 18px 48px rgb(${parseHex(text).join(' ')} / 12%)`,
   };
+}
+
+export function applyThemeColors(mode, colors) {
   document.body.dataset.theme = mode;
-  for (const [name, value] of Object.entries(values)) {
-    if (custom) document.body.style.setProperty(name, value);
-    else document.body.style.removeProperty(name);
-  }
+  for (const [name, value] of Object.entries(themeTokens(mode, colors)))
+    document.body.style.setProperty(name, value);
 }

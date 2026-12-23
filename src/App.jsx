@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getBacklinks } from './api.js';
+import { applyTextSize } from './lib/preferences.js';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts.js';
 import { useNoteActions } from './hooks/useNoteActions.js';
 import { useNoteList } from './hooks/useNoteList.js';
@@ -26,7 +27,7 @@ export default function App({ onLogout, account }) {
   const searchRef = useRef(null);
   const previewRef = useRef(null);
 
-  const { theme, toggleTheme } = useTheme();
+  const { theme, themeSetting, systemDark, chooseTheme, toggleTheme } = useTheme();
   const { toast, notify, dismissToast } = useToast();
 
   const onError = useCallback(
@@ -138,6 +139,11 @@ export default function App({ onLogout, account }) {
     loadNote(next);
     await refreshAll();
   };
+
+  // The account's saved text size; Settings previews others while it is open.
+  useEffect(() => {
+    applyTextSize();
+  }, []);
 
   // Focus mode and locked notes restyle the whole page, so they are classes on <body>.
   useEffect(() => {
@@ -297,6 +303,9 @@ export default function App({ onLogout, account }) {
         onLogout={onLogout}
         account={account}
         theme={theme}
+        themeSetting={themeSetting}
+        systemDark={systemDark}
+        onThemeSetting={chooseTheme}
         onDataChanged={onDataChanged}
         currentId={currentId}
         flush={flush}

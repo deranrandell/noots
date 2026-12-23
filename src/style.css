@@ -26,6 +26,7 @@
   --color-noot-muted: var(--muted);
   --color-noot-accent: var(--accent);
   --color-noot-accent-strong: var(--accent-strong);
+  --color-noot-on-accent: var(--on-accent);
   --color-noot-accent-wash: var(--accent-wash);
   --color-noot-danger: var(--danger);
   --shadow-noot: var(--shadow);
@@ -43,10 +44,12 @@
 @import "./styles/modes.css";
 @import "./styles/print.css";
 
-.auth-screen { min-height: 100vh; width: 100%; display: grid; place-items: center; background: var(--color-noot-surface, #f6f6f6); padding: 24px; }
-.auth-card { width: min(100%, 380px); display: grid; gap: 16px; padding: 28px; border-radius: 12px; background: white; color: #222; box-shadow: 0 8px 32px #0002; }
+/* The sign-in screen follows the theme like the rest of the app. */
+.auth-screen { min-height: 100vh; width: 100%; display: grid; place-items: center; background: var(--bg); color: var(--text); padding: 24px; }
+.auth-card { width: min(100%, 380px); display: grid; gap: 16px; padding: 28px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
 .auth-card h1 { font-size: 2rem; font-weight: 700; }
 .auth-card label { display: grid; gap: 6px; }
-.auth-card input { border: 1px solid #999; border-radius: 6px; padding: 10px; color: #222; background: white; }
+.auth-card input { border: 1px solid var(--border); border-radius: 6px; padding: 10px; color: var(--text); background: var(--soft); }
+.auth-card input:focus { border-color: var(--accent); }
 .auth-card button { padding: 10px; border-radius: 6px; }
-.auth-card [role=alert] { color: #a11; }
+.auth-card [role=alert] { color: var(--danger); }

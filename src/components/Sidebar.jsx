@@ -66,7 +66,7 @@ export default function Sidebar({
       <header className="sidebar-header flex items-center justify-between gap-3 px-[19px] pt-[23px] pb-[19px] mobile:px-4 mobile:py-3">
         <div className="brand flex items-center gap-2.5">
           <span
-            className="brand-mark grid size-[33px] place-items-center rounded-[10px] bg-noot-accent-strong font-bold text-noot-surface"
+            className="brand-mark grid size-[33px] place-items-center rounded-[10px] bg-noot-accent-strong font-bold text-noot-on-accent"
             aria-hidden="true"
           >
             n.

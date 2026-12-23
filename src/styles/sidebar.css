@@ -22,7 +22,7 @@
   place-items: center;
   border-radius: 10px;
   background: var(--accent-strong);
-  color: var(--surface);
+  color: var(--on-accent);
   font-weight: 750;
 }
 .sidebar h1 { margin: 0; font-size: 1.44rem; font-weight: 760; letter-spacing: -.075em; line-height: 1; }
@@ -80,7 +80,7 @@
   color: var(--accent-strong);
 }
 #tag-filters button .icon { width: 13px; height: 13px; }
-#tag-filters .tag-count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent-strong); color: var(--surface); font-size: .64rem; font-weight: 700; line-height: 1; }
+#tag-filters .tag-count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent-strong); color: var(--on-accent); font-size: .64rem; font-weight: 700; line-height: 1; }
 #note-list {
   flex: 1;
   min-height: 0;
