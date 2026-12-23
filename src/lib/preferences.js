@@ -134,26 +134,28 @@ export async function loadPreferences() {
 }
 
 export const COLOR_KEYS = ['accent', 'bg', 'text'];
+// Each palette has a matching day and night edition. The first pair is the
+// signature look; keep the fallback tokens in base.css in step with it.
 export const COLOR_PRESETS = {
   light: [
-    { name: 'Sage (default)', accent: '#416a4d', bg: '#f6f7f2', text: '#252d27' },
-    { name: 'Paper', accent: '#3a6085', bg: '#fbfaf7', text: '#292d32' },
-    { name: 'Mist', accent: '#44677b', bg: '#eff3f5', text: '#243039' },
-    { name: 'Rose', accent: '#a14f68', bg: '#fbf3f5', text: '#33272e' },
-    { name: 'Sand', accent: '#80613c', bg: '#f8f2e8', text: '#322b24' },
-    { name: 'Lavender', accent: '#655798', bg: '#f6f3fb', text: '#2e2939' },
-    { name: 'Lagoon', accent: '#287176', bg: '#eff7f5', text: '#233333' },
-    { name: 'Terracotta', accent: '#9b5440', bg: '#fbf3ec', text: '#382b25' },
+    { name: 'Atelier', description: 'Ivory · forest ink', accent: '#365f47', bg: '#f5f2e9', text: '#222a23' },
+    { name: 'Tidal', description: 'Sea glass · deep teal', accent: '#176e72', bg: '#ecf5f3', text: '#142c30' },
+    { name: 'Cobalt', description: 'Porcelain · blue ink', accent: '#315ea8', bg: '#f0f3f9', text: '#1a2943' },
+    { name: 'Iris', description: 'Lilac · violet ink', accent: '#6f4c98', bg: '#f5f1f7', text: '#2d2334' },
+    { name: 'Mulberry', description: 'Blush · dark berry', accent: '#923e66', bg: '#faf1f3', text: '#35232b' },
+    { name: 'Amberlight', description: 'Parchment · amber', accent: '#865316', bg: '#f8f1e6', text: '#33271b' },
+    { name: 'Linen', description: 'Warm paper · graphite', accent: '#59564d', bg: '#f8f6f0', text: '#292824' },
+    { name: 'Monograph', description: 'White · charcoal', accent: '#30363a', bg: '#ffffff', text: '#17191a' },
   ],
   dark: [
-    { name: 'Forest (default)', accent: '#a1cbaa', bg: '#171e19', text: '#edf3eb' },
-    { name: 'Charcoal', accent: '#adc0d0', bg: '#1b1e22', text: '#edf0f2' },
-    { name: 'Midnight', accent: '#9db9fa', bg: '#111827', text: '#e9eefb' },
-    { name: 'Plum', accent: '#d7aedb', bg: '#211923', text: '#f3eaf3' },
-    { name: 'Ember', accent: '#e5ae80', bg: '#211a16', text: '#f3ece5' },
-    { name: 'Ocean', accent: '#85cbd2', bg: '#102024', text: '#e5f1f2' },
-    { name: 'Bordeaux', accent: '#e3a7b7', bg: '#26191e', text: '#f7ecf0' },
-    { name: 'Citrine', accent: '#d6c887', bg: '#221f17', text: '#f2efdf' },
+    { name: 'Atelier', description: 'Pine · soft sage', accent: '#a8c5a4', bg: '#151b19', text: '#edebe3' },
+    { name: 'Tidal', description: 'Deep ocean · mint', accent: '#70cec7', bg: '#0b1c21', text: '#dcefed' },
+    { name: 'Cobalt', description: 'Midnight · periwinkle', accent: '#95b7fa', bg: '#101827', text: '#e6ecfa' },
+    { name: 'Iris', description: 'Aubergine · orchid', accent: '#c9acec', bg: '#1b1521', text: '#ece5f4' },
+    { name: 'Mulberry', description: 'Black cherry · rose', accent: '#e5a0be', bg: '#20161c', text: '#f2e4ea' },
+    { name: 'Amberlight', description: 'Espresso · candlelight', accent: '#e9b773', bg: '#211a14', text: '#f4e9d8' },
+    { name: 'Linen', description: 'Charcoal · cashmere', accent: '#cfc8b8', bg: '#1b1a18', text: '#eae6dd' },
+    { name: 'Monograph', description: 'Black · silver', accent: '#d1d6d4', bg: '#080a0b', text: '#f0f2f1' },
   ],
 };
 const defaults = { light: COLOR_PRESETS.light[0], dark: COLOR_PRESETS.dark[0] };

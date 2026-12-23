@@ -25,6 +25,9 @@ for (const [mode, presets] of Object.entries(COLOR_PRESETS)) {
       check('--muted', '--surface', 4.5, 'muted text');
       check('--accent-strong', '--accent-wash', 4.5, 'accent text');
       check('--on-accent', '--accent-strong', 4.5, 'filled buttons');
+      // Eyebrows, the archived mark and focus rings use the plain accent.
+      for (const background of ['--bg', '--sidebar', '--surface'])
+        check('--accent', background, 4.5, `accent text on ${background}`);
     }
   });
 }

@@ -4,35 +4,35 @@
    the `noot-*` Tailwind colours or var(). */
 :root {
   color-scheme: light;
-  --bg: #f6f7f2;
-  --sidebar: #eff0eb;
-  --surface: #fcfcfa;
-  --soft: #f8f9f5;
-  --border: #dbddd8;
-  --text: #252d27;
-  --muted: #686e68;
-  --accent: #416a4d;
-  --accent-strong: #375a41;
+  --bg: #f5f2e9;
+  --sidebar: #eeebe2;
+  --surface: #fcfaf7;
+  --soft: #f8f5ef;
+  --border: #dad8cf;
+  --text: #222a23;
+  --muted: #666a62;
+  --accent: #365f47;
+  --accent-strong: #2e513c;
   --on-accent: #ffffff;
-  --accent-wash: #e4e9e2;
+  --accent-wash: #e2e3d9;
   --danger: #af5048;
-  --shadow: 0 18px 48px rgb(32 38 31 / 12%);
+  --shadow: 0 18px 48px rgb(34 42 35 / 12%);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 body[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #171e19;
-  --sidebar: #202721;
-  --surface: #272e29;
-  --soft: #222924;
-  --border: #3e443f;
-  --text: #edf3eb;
-  --muted: #a0a69f;
-  --accent: #a1cbaa;
-  --accent-strong: #a8cfb0;
-  --on-accent: #171e19;
-  --accent-wash: #3a493d;
+  --bg: #151b19;
+  --sidebar: #1e2321;
+  --surface: #252b28;
+  --soft: #202523;
+  --border: #3c403d;
+  --text: #edebe3;
+  --muted: #9fa09a;
+  --accent: #a8c5a4;
+  --accent-strong: #aec9aa;
+  --on-accent: #151b19;
+  --accent-wash: #3a463c;
   --danger: #e69b91;
   --shadow: 0 18px 48px rgb(0 0 0 / 30%);
 }
@@ -41,17 +41,17 @@ body[data-theme="dark"] {
 @media (prefers-color-scheme: dark) {
   body:not([data-theme]) {
     color-scheme: dark;
-    --bg: #171e19;
-    --sidebar: #202721;
-    --surface: #272e29;
-    --soft: #222924;
-    --border: #3e443f;
-    --text: #edf3eb;
-    --muted: #a0a69f;
-    --accent: #a1cbaa;
-    --accent-strong: #a8cfb0;
-    --on-accent: #171e19;
-    --accent-wash: #3a493d;
+    --bg: #151b19;
+    --sidebar: #1e2321;
+    --surface: #252b28;
+    --soft: #202523;
+    --border: #3c403d;
+    --text: #edebe3;
+    --muted: #9fa09a;
+    --accent: #a8c5a4;
+    --accent-strong: #aec9aa;
+    --on-accent: #151b19;
+    --accent-wash: #3a463c;
     --danger: #e69b91;
     --shadow: 0 18px 48px rgb(0 0 0 / 30%);
   }

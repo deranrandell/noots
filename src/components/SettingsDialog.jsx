@@ -141,7 +141,7 @@ export default function SettingsDialog({
         </SettingsSection>
         <SettingsSection
           title="Appearance"
-          hint="Choose a theme and text size, then a preset or your own colours for each theme."
+          hint="Choose a light and dark palette for your workspace, then fine tune any colour to make it yours."
         >
           <div className="appearance-fields mb-3 grid gap-2">
             <label className="default-render-field flex items-center justify-between gap-3 text-[.82rem]">
