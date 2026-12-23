@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
+import { clientKind, matchShortcut } from '../lib/shortcuts.js';
 
-// App-wide keyboard shortcuts, listed for the user in ShortcutsDialog.
+// App-wide keyboard shortcuts. lib/shortcuts.js decides which key runs which
+// command; ShortcutsDialog lists them for the user.
 //
 // The effect has no dependency array on purpose. Subscribing again after every
 // render keeps this listener after the document-level keydown listeners that
@@ -16,37 +18,24 @@ export function useGlobalShortcuts({
   onShortcutsHelp,
 }) {
   useEffect(() => {
+    const client = clientKind(navigator);
     const onKeyDown = (event) => {
       if (event.defaultPrevented || event.isComposing) return;
       if (event.key === 'Escape' && focusMode) {
         onExitFocusMode();
         return;
       }
-
-      const mod = event.ctrlKey || event.metaKey;
-      const key = event.key.toLowerCase();
-
-      // Alt+T or Ctrl/Cmd+T (but not both) steps through the note list; Shift goes back.
-      if (key === 't' && ((event.altKey && !mod) || (mod && !event.altKey))) {
-        event.preventDefault();
-        if (!event.repeat) onStepNote(event.shiftKey ? -1 : 1);
-        return;
-      }
-
-      if (!mod || event.altKey) return;
-      if (key === 's') {
-        event.preventDefault();
-        onSave();
-      } else if (key === 'n') {
-        event.preventDefault();
-        if (!event.repeat) onNewNote();
-      } else if (key === 'k' || key === 'f') {
-        event.preventDefault();
-        onSearch();
-      } else if (key === '/') {
-        event.preventDefault();
-        onShortcutsHelp();
-      }
+      const command = matchShortcut(event, client);
+      if (!command) return;
+      event.preventDefault();
+      // Holding a key down repeats it; only saving and searching may repeat harmlessly.
+      if (event.repeat && ['next', 'previous', 'new'].includes(command)) return;
+      if (command === 'next') onStepNote(1);
+      else if (command === 'previous') onStepNote(-1);
+      else if (command === 'new') onNewNote();
+      else if (command === 'save') onSave();
+      else if (command === 'search') onSearch();
+      else if (command === 'help') onShortcutsHelp();
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);

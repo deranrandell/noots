@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { cx } from '../lib/cx.js';
+import { clientKind, searchHint } from '../lib/shortcuts.js';
 import Icon from './Icon.jsx';
 import NoteContextMenu from './NoteContextMenu.jsx';
 import NoteRow from './NoteRow.jsx';
@@ -114,7 +115,7 @@ export default function Sidebar({
             placeholder="Search all notes"
             autoComplete="off"
           />
-          <kbd>Ctrl F</kbd>
+          <kbd>{searchHint(clientKind(navigator))}</kbd>
         </div>
         <SidebarFilters
           tags={tags}
