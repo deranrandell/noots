@@ -32,7 +32,15 @@ dialog h2 { margin: 0; font-size: 1.08rem; letter-spacing: -.025em; }
 .shortcut-list { padding: 12px 22px 4px; }
 .shortcut-list > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: .84rem; }
 .shortcut-list kbd { color: var(--muted); font-size: .75rem; white-space: nowrap; }
-#shortcuts-dialog .dialog-intro { padding-bottom: 20px; }
+#help-dialog .dialog-intro { padding-bottom: 20px; }
+.help-options { display: grid; gap: 10px; padding: 20px 22px 22px; }
+.help-option { justify-content: flex-start; width: 100%; min-height: 67px; gap: 12px; padding: 12px; background: var(--soft); text-align: left; }
+.help-option .icon { width: 20px; height: 20px; color: var(--accent-strong); }
+.help-option span { display: grid; gap: 2px; }
+.help-option strong { font-size: .84rem; }
+.help-option small { color: var(--muted); font-size: .72rem; }
+.help-back { margin: 14px 22px 0; padding: 4px 8px; border-color: transparent; background: transparent; color: var(--accent-strong); font-size: .78rem; }
+.help-back:hover { background: var(--accent-wash); }
 
 /* Settings dialog */
 .settings-body { padding: 4px 22px 22px; }

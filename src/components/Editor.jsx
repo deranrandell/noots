@@ -70,7 +70,7 @@ export default function Editor({
   onSettings,
   onProfile,
   profileOpen,
-  onShortcuts,
+  onHelp,
   theme,
   status,
   previewRef,
@@ -364,7 +364,7 @@ export default function Editor({
           focusMode={focusMode}
           status={status}
           hasOutline={outline.length > 0}
-          appTools={{ theme, onTheme, onSettings, onProfile, profileOpen, onShortcuts }}
+          appTools={{ theme, onTheme, onSettings, onProfile, profileOpen, onHelp }}
           actions={{
             onHistory,
             onOutline: () => setOutlineOpen(true),

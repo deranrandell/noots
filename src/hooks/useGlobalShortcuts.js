@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { clientKind, matchShortcut } from '../lib/shortcuts.js';
 
 // App-wide keyboard shortcuts. lib/shortcuts.js decides which key runs which
-// command; ShortcutsDialog lists them for the user.
+// command; HelpDialog lists them for the user.
 //
 // The effect has no dependency array on purpose. Subscribing again after every
 // render keeps this listener after the document-level keydown listeners that

@@ -58,7 +58,7 @@ const ROWS = [
   ['Italic in Markdown', { mod: true, key: 'I' }],
 ];
 
-// [name, keys] pairs for the shortcuts dialog, showing what works in this client.
+// [name, keys] pairs for the Help dialog, showing what works in this client.
 export function shortcutRows(client) {
   return ROWS.map(([name, combo, desktopOnly]) => {
     const chosen = combo.key ? combo : client.electron ? combo.desktop : combo.browser;

@@ -1,13 +1,6 @@
 import Icon from './Icon.jsx';
 
-export default function AppTools({
-  onTheme,
-  onSettings,
-  onProfile,
-  profileOpen,
-  onShortcuts,
-  theme,
-}) {
+export default function AppTools({ onTheme, onSettings, onProfile, profileOpen, onHelp, theme }) {
   return (
     <div
       className="workspace-tools flex shrink-0 flex-col gap-1.5 pb-4 mobile:pb-0"
@@ -33,13 +26,8 @@ export default function AppTools({
         >
           <Icon name="settings" />
         </button>
-        <button
-          type="button"
-          title="Keyboard shortcuts"
-          aria-label="Keyboard shortcuts"
-          onClick={onShortcuts}
-        >
-          <Icon name="keyboard" />
+        <button type="button" title="Help" aria-label="Help" onClick={onHelp}>
+          <Icon name="circle-help" />
         </button>
         <button
           id="profile-button"

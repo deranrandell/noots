@@ -9,7 +9,7 @@ export default function EmptyState({
   onSettings,
   onProfile,
   profileOpen,
-  onShortcuts,
+  onHelp,
   theme,
 }) {
   return (
@@ -33,7 +33,7 @@ export default function EmptyState({
         onSettings={onSettings}
         onProfile={onProfile}
         profileOpen={profileOpen}
-        onShortcuts={onShortcuts}
+        onHelp={onHelp}
         theme={theme}
       />
     </div>

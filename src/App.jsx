@@ -13,15 +13,16 @@ import HistoryDialog from './components/HistoryDialog.jsx';
 import Icon from './components/Icon.jsx';
 import ProfileMenu from './components/ProfileMenu.jsx';
 import SettingsDialog from './components/SettingsDialog.jsx';
-import ShortcutsDialog from './components/ShortcutsDialog.jsx';
+import HelpDialog from './components/HelpDialog.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import TasksDialog from './components/TasksDialog.jsx';
 import Toast from './components/Toast.jsx';
 
 export default function App({ onLogout, account }) {
   const [status, setStatus] = useState({ message: '', error: false });
-  // The open dialog: '', 'history', 'tasks', 'settings' or 'shortcuts'.
+  // The open dialog: '', 'history', 'tasks', 'settings' or 'help'.
   const [dialog, setDialog] = useState('');
+  const [helpView, setHelpView] = useState('home');
   const [profileAnchor, setProfileAnchor] = useState(null);
   const [focusMode, setFocusMode] = useState(false);
   const [mobileBrowseOpen, setMobileBrowseOpen] = useState(false);
@@ -112,7 +113,14 @@ export default function App({ onLogout, account }) {
     if (restoreFocus) profileAnchor?.focus();
     setProfileAnchor(null);
   };
-  const openShortcuts = () => setDialog('shortcuts');
+  const openHelp = () => {
+    setHelpView('home');
+    setDialog('help');
+  };
+  const openShortcutsHelp = () => {
+    setHelpView('shortcuts');
+    setDialog('help');
+  };
   const openTasks = () => setDialog('tasks');
   const openHistory = () =>
     runWithErrorHandling(async () => {
@@ -202,7 +210,7 @@ export default function App({ onLogout, account }) {
     onSave: () => runWithErrorHandling(flush),
     onNewNote: createNote,
     onSearch: focusSearch,
-    onShortcutsHelp: openShortcuts,
+    onShortcutsHelp: openShortcutsHelp,
   });
 
   return (
@@ -264,7 +272,7 @@ export default function App({ onLogout, account }) {
             onSettings={openSettings}
             onProfile={toggleProfile}
             profileOpen={Boolean(profileAnchor)}
-            onShortcuts={openShortcuts}
+            onHelp={openHelp}
             theme={theme}
             status={status}
             previewRef={previewRef}
@@ -276,7 +284,7 @@ export default function App({ onLogout, account }) {
             onSettings={openSettings}
             onProfile={toggleProfile}
             profileOpen={Boolean(profileAnchor)}
-            onShortcuts={openShortcuts}
+            onHelp={openHelp}
             theme={theme}
           />
         )}
@@ -332,7 +340,12 @@ export default function App({ onLogout, account }) {
         flush={flush}
         onError={onError}
       />
-      <ShortcutsDialog open={dialog === 'shortcuts'} onClose={closeDialog} />
+      <HelpDialog
+        open={dialog === 'help'}
+        view={helpView}
+        onViewChange={setHelpView}
+        onClose={closeDialog}
+      />
       <Toast toast={toast} onDismiss={dismissToast} />
     </>
   );
