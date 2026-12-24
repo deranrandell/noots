@@ -50,7 +50,7 @@ export default function NoteToolsPanel({
   return (
     <aside
       ref={panelRef}
-      className="note-tools col-start-2 row-start-1 flex w-[148px] min-h-0 flex-col gap-1.5 pt-4 pr-4 pb-2.5 pl-2 mobile:relative mobile:col-start-1 mobile:row-start-2 mobile:w-auto mobile:flex-row mobile:flex-wrap mobile:items-center mobile:justify-between mobile:border-t mobile:border-noot-border mobile:bg-noot-surface mobile:px-[15px] mobile:py-2"
+      className="note-tools col-start-2 row-start-1 flex w-[148px] min-h-0 flex-col gap-1.5 pt-4 pr-2 pb-2.5 pl-2 mobile:relative mobile:col-start-1 mobile:row-start-2 mobile:w-auto mobile:flex-row mobile:flex-wrap mobile:items-center mobile:justify-between mobile:border-t mobile:border-noot-border mobile:bg-noot-surface mobile:px-[15px] mobile:py-2"
       aria-label="Tools"
       onClickCapture={closeActionsOnButtonClick}
     >
