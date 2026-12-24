@@ -63,7 +63,13 @@
 .list-heading-tools { display: flex; align-items: center; gap: 8px; }
 #empty-trash { min-height: 24px; padding: 2px 8px; color: var(--danger); font-size: .68rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
 #empty-trash:hover { border-color: var(--danger); }
-#tag-filters { display: flex; flex-wrap: wrap; gap: 6px; max-height: 110px; margin: 0 16px 18px; overflow-y: auto; }
+#tag-filters { display: flex; flex-wrap: wrap; gap: 6px; max-height: 110px; margin: 0 0 18px 16px; padding-right: 16px; overflow-y: auto; }
+/* Collections and Notes share one scrollbar treatment and right edge. */
+:is(#tag-filters, #note-list) { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+:is(#tag-filters, #note-list)::-webkit-scrollbar { width: 8px; }
+:is(#tag-filters, #note-list)::-webkit-scrollbar-track { background: transparent; }
+:is(#tag-filters, #note-list)::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--border); }
+:is(#tag-filters, #note-list)::-webkit-scrollbar-button { display: none; }
 #tag-filters button, .tag-chip {
   min-height: 27px;
   padding: 3px 9px;
@@ -88,7 +94,6 @@
   padding: 0 10px 12px;
   overflow-y: auto;
   list-style: none;
-  scrollbar-color: var(--border) transparent;
 }
 #note-list li { margin: 3px 0; }
 #note-list .note-row { position: relative; }
