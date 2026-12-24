@@ -13,6 +13,8 @@ const USER_KEYS = {
   'noot-text-size': 'textSize',
   'noot-spellcheck': 'spellcheck',
   'noot-autocorrect': 'autocorrect',
+  'noot-tour-seen': 'tourSeen',
+  'noot-tour-sample-created': 'tourSampleCreated',
 };
 const NOTE_PREFIXES = { 'noot-view:': 'view', 'noot-lock:': 'locked' };
 
@@ -32,7 +34,7 @@ function locate(key) {
 // Settings are read and written as strings, as in localStorage; the server stores typed values.
 function typed(name, text) {
   if (name === 'locked') return text === '1';
-  if (name === 'spellcheck' || name === 'autocorrect') return text === 'true';
+  if (['spellcheck', 'autocorrect', 'tourSeen', 'tourSampleCreated'].includes(name)) return text === 'true';
   if (name === 'textSize') return Number(text);
   if (name !== 'colors') return text;
   try { return JSON.parse(text); } catch { return text; }
@@ -79,6 +81,7 @@ export function removeSetting(key) {
 
 // Resolves once every change made so far has reached the server.
 export const flushPreferences = () => writes;
+export const preferencesLoaded = () => loaded;
 
 export function clearPreferences() {
   state = { user: {}, notes: {} };

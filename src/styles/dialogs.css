@@ -126,3 +126,22 @@ dialog h2 { margin: 0; font-size: 1.08rem; letter-spacing: -.025em; }
   .storage-field input { min-width: 0; }
   .storage-field button { flex: none; }
 }
+
+/* First-use walkthrough. The full-screen dialog blocks clicks while the
+   spotlight leaves the current control visible underneath. */
+#tour-dialog { position: fixed; inset: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; overflow: hidden; border: 0; border-radius: 0; background: transparent; box-shadow: none; zoom: 1; }
+#tour-dialog::backdrop { background: transparent; backdrop-filter: none; }
+.tour-shade { position: fixed; inset: 0; background: rgb(9 14 11 / 68%); pointer-events: none; }
+.tour-spotlight { position: fixed; border: 2px solid var(--accent); border-radius: 12px; box-shadow: 0 0 0 9999px rgb(9 14 11 / 68%); pointer-events: none; }
+.tour-card { position: fixed; z-index: 1; width: min(360px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 19px; overflow-y: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.tour-progress { color: var(--accent-strong); font-size: .7rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.tour-progress-bar { display: block; width: 100%; height: 4px; margin-top: 9px; border: 0; border-radius: 999px; background: var(--soft); }
+.tour-progress-bar::-webkit-progress-bar { border-radius: 999px; background: var(--soft); }
+.tour-progress-bar::-webkit-progress-value { border-radius: 999px; background: var(--accent); }
+.tour-progress-bar::-moz-progress-bar { border-radius: 999px; background: var(--accent); }
+.tour-card h2 { margin: 9px 0; font-size: 1.15rem; }
+.tour-card p { margin: 0; color: var(--muted); font-size: .85rem; line-height: 1.5; }
+.tour-card .tour-error { margin-top: 10px; color: var(--danger); }
+.tour-actions { position: sticky; bottom: -19px; display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 20px; padding: 10px 0 0; background: var(--surface); }
+.tour-actions button { min-height: 34px; font-size: .76rem; }
+.tour-action-spacer { flex: 1; }

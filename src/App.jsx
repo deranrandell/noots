@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getBacklinks } from './api.js';
-import { applyTextSize } from './lib/preferences.js';
+import { createNote as createNoteRequest, getBacklinks, getNote, listNotes } from './api.js';
+import { applyTextSize, getSetting, preferencesLoaded, setSetting } from './lib/preferences.js';
+import { prepareTourNote } from './lib/tour.js';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts.js';
 import { useNoteActions } from './hooks/useNoteActions.js';
 import { useNoteList } from './hooks/useNoteList.js';
@@ -17,6 +18,7 @@ import HelpDialog from './components/HelpDialog.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import TasksDialog from './components/TasksDialog.jsx';
 import Toast from './components/Toast.jsx';
+import Tour from './components/Tour.jsx';
 
 export default function App({ onLogout, account }) {
   const [status, setStatus] = useState({ message: '', error: false });
@@ -24,6 +26,9 @@ export default function App({ onLogout, account }) {
   const [dialog, setDialog] = useState('');
   const [helpView, setHelpView] = useState('home');
   const [profileAnchor, setProfileAnchor] = useState(null);
+  const [tourOpen, setTourOpen] = useState(false);
+  const autoTourChecked = useRef(false);
+  const previousMobileBrowse = useRef(false);
   const [focusMode, setFocusMode] = useState(false);
   const [mobileBrowseOpen, setMobileBrowseOpen] = useState(false);
   const [backlinks, setBacklinks] = useState([]);
@@ -55,7 +60,17 @@ export default function App({ onLogout, account }) {
   const exitFocusMode = useCallback(() => setFocusMode(false), []);
 
   const list = useNoteList({ enabled: true, onError });
-  const { notes, tags, titles, query, view, selectedTags, refreshList, refreshAll } = list;
+  const {
+    notes,
+    ready: notesReady,
+    tags,
+    titles,
+    query,
+    view,
+    selectedTags,
+    refreshList,
+    refreshAll,
+  } = list;
   const session = useNoteSession({ onSaved: refreshAll, onError });
   const {
     note,
@@ -121,6 +136,39 @@ export default function App({ onLogout, account }) {
     setHelpView('shortcuts');
     setDialog('help');
   };
+  const startTour = () => {
+    setSetting('noot-tour-seen', true);
+    previousMobileBrowse.current = mobileBrowseOpen;
+    setMobileBrowseOpen(false);
+    setFocusMode(false);
+    setDialog('');
+    // Let the Help modal close before opening the tour dialog.
+    requestAnimationFrame(() => setTourOpen(true));
+  };
+  const closeTour = () => {
+    setTourOpen(false);
+    setMobileBrowseOpen(previousMobileBrowse.current);
+  };
+  const showTourStep = (step) => setMobileBrowseOpen(step.section === 'Finding notes');
+  const prepareTourEditor = async () => {
+    await flush();
+    const result = await prepareTourNote({
+      current: draft,
+      locked,
+      sampleCreated: getSetting('noot-tour-sample-created', 'false') === 'true',
+      list: () => listNotes(new URLSearchParams()),
+      get: getNote,
+      create: createNoteRequest,
+      isLocked: (id) => getSetting(`noot-lock:${id}`) === '1',
+    });
+    loadNote(result.note);
+    if (result.sample) setSetting('noot-tour-sample-created', true);
+    if (result.created) {
+      list.resetFilters();
+      await refreshAll();
+    }
+    return result;
+  };
   const openTasks = () => setDialog('tasks');
   const openHistory = () =>
     runWithErrorHandling(async () => {
@@ -157,6 +205,20 @@ export default function App({ onLogout, account }) {
     loadNote(next);
     await refreshAll();
   };
+
+  // The server-owned preference lets either client offer the tour once per account.
+  // Wait for the note list so opening the walkthrough does not hide a loading error.
+  useEffect(() => {
+    if (!notesReady || autoTourChecked.current || dialog || tourOpen || !preferencesLoaded())
+      return;
+    autoTourChecked.current = true;
+    if (getSetting('noot-tour-seen', 'false') === 'true') return;
+    setSetting('noot-tour-seen', true);
+    previousMobileBrowse.current = mobileBrowseOpen;
+    setMobileBrowseOpen(false);
+    setFocusMode(false);
+    setTourOpen(true);
+  }, [notesReady, dialog, tourOpen, mobileBrowseOpen]);
 
   // The account's saved text size; Settings previews others while it is open.
   useEffect(() => {
@@ -344,7 +406,15 @@ export default function App({ onLogout, account }) {
         open={dialog === 'help'}
         view={helpView}
         onViewChange={setHelpView}
+        onTour={startTour}
         onClose={closeDialog}
+      />
+      <Tour
+        open={tourOpen}
+        sampleAlreadyCreated={getSetting('noot-tour-sample-created', 'false') === 'true'}
+        onExit={closeTour}
+        onPrepareEditor={prepareTourEditor}
+        onStepChange={showTourStep}
       />
       <Toast toast={toast} onDismiss={dismissToast} />
     </>

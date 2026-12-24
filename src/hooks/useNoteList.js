@@ -9,6 +9,7 @@ const fetchTagsAndTitles = () => Promise.all([listTags(), listTitles()]);
 // `enabled`, which is when the notes folder is known.
 export function useNoteList({ enabled, onError }) {
   const [notes, setNotes] = useState([]);
+  const [ready, setReady] = useState(false);
   const [tags, setTags] = useState([]);
   const [titles, setTitles] = useState([]);
   const [query, setQuery] = useState('');
@@ -20,7 +21,10 @@ export function useNoteList({ enabled, onError }) {
   const refreshList = useCallback(async () => {
     const sequence = ++listSequence.current;
     const items = await listNotes(noteListParams({ query, view, selectedTags }));
-    if (sequence === listSequence.current) setNotes(items);
+    if (sequence === listSequence.current) {
+      setNotes(items);
+      setReady(true);
+    }
   }, [query, view, selectedTags]);
 
   const showTagsAndTitles = useCallback(([nextTags, nextTitles]) => {
@@ -61,6 +65,7 @@ export function useNoteList({ enabled, onError }) {
 
   return {
     notes,
+    ready,
     tags,
     titles,
     query,

@@ -238,6 +238,16 @@ test('writing assistance choices are booleans owned by the account', async () =>
   await assert.rejects(alice.update({ autocorrect: 0 }), ValidationError);
 });
 
+test('first-use tour state is a boolean kept per account', async () => {
+  const { db, user } = await fresh();
+  const alice = createDbPreferences(db, user('alice@example.test'));
+  const bob = createDbPreferences(db, user('bob@example.test'));
+  assert.deepEqual(await alice.update({ tourSeen: true, tourSampleCreated: true }), { tourSeen: true, tourSampleCreated: true });
+  assert.deepEqual(await bob.get(), { user: {}, notes: {} });
+  await assert.rejects(alice.update({ tourSeen: 'true' }), ValidationError);
+  await assert.rejects(alice.update({ tourSampleCreated: 'true' }), ValidationError);
+});
+
 test('browser preferences import per setting and never overwrite stored values', async () => {
   const { db, user } = await fresh();
   const alice = user('alice@example.test');

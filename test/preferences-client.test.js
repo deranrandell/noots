@@ -122,6 +122,21 @@ test('spellcheck and autocorrect default on and save independently as booleans',
   assert.equal(getSetting('noot-autocorrect', 'true'), 'false');
 });
 
+test('first-use tour state is saved to the account', async () => {
+  await loadPreferences();
+  assert.equal(getSetting('noot-tour-seen', 'false'), 'false');
+  calls = [];
+  setSetting('noot-tour-seen', true);
+  setSetting('noot-tour-sample-created', true);
+  await flushPreferences();
+  assert.deepEqual(calls, [
+    { method: 'PATCH', path: '/api/preferences', body: { tourSeen: true } },
+    { method: 'PATCH', path: '/api/preferences', body: { tourSampleCreated: true } },
+  ]);
+  assert.equal(getSetting('noot-tour-seen', 'false'), 'true');
+  assert.equal(getSetting('noot-tour-sample-created', 'false'), 'true');
+});
+
 test('when preferences cannot be loaded the app uses defaults and does not overwrite stored values', async () => {
   failReads = true;
   local.set('noot-theme', 'dark');

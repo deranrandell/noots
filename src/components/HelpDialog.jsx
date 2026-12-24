@@ -4,7 +4,7 @@ import DialogIntro from './DialogIntro.jsx';
 import Icon from './Icon.jsx';
 import Modal from './Modal.jsx';
 
-export default function HelpDialog({ open, view, onViewChange, onClose }) {
+export default function HelpDialog({ open, view, onViewChange, onTour, onClose }) {
   const client = clientKind(navigator);
   const showingShortcuts = view === 'shortcuts';
   const firstActionRef = useRef(null);
@@ -60,11 +60,11 @@ export default function HelpDialog({ open, view, onViewChange, onClose }) {
               <small>See the keys for common actions.</small>
             </span>
           </button>
-          <button type="button" className="help-option" disabled>
+          <button type="button" className="help-option" onClick={onTour}>
             <Icon name="sparkles" />
             <span>
               <strong>Tour</strong>
-              <small>Coming soon</small>
+              <small>Walk through the app step by step.</small>
             </span>
           </button>
         </div>

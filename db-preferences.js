@@ -25,6 +25,8 @@ export const USER_PREFERENCES = {
   textSize: oneOf(...TEXT_SIZES),
   spellcheck: boolean,
   autocorrect: boolean,
+  tourSeen: boolean,
+  tourSampleCreated: boolean,
 };
 export const NOTE_PREFERENCES = {
   view,
