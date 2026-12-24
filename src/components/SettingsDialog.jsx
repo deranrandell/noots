@@ -127,6 +127,36 @@ export default function SettingsDialog({
       className="settings-dialog"
     >
       <div className="settings-body px-[22px] pt-1 pb-[22px]">
+        <SettingsSection
+          title="Appearance"
+          hint="Choose a light and dark palette for your workspace, then fine tune any colour to make it yours."
+        >
+          <div className="appearance-fields mb-3 grid gap-2">
+            <label className="default-render-field flex items-center justify-between gap-3 text-[.82rem]">
+              Theme{' '}
+              <select value={themeChoice} onChange={(event) => previewTheme(event.target.value)}>
+                <option value="system">Match system</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+            </label>
+            <label className="default-render-field flex items-center justify-between gap-3 text-[.82rem]">
+              Text size{' '}
+              <select value={textSize} onChange={(event) => previewTextSize(event.target.value)}>
+                {TEXT_SIZES.map((size) => (
+                  <option key={size} value={String(size)}>
+                    {TEXT_SIZE_NAMES[size]} ({size}%)
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className="color-modes grid grid-cols-2 gap-3 mobile:grid-cols-1">
+            {['light', 'dark'].map((mode) => (
+              <ColorModeSettings key={mode} mode={mode} colors={colors} onChange={previewColors} />
+            ))}
+          </div>
+        </SettingsSection>
         <SettingsSection title="Account" hint="Your notes and images are stored on the server.">
           <p>{account.email}</p>
           <button type="button" disabled={busy} onClick={logout}>
@@ -172,36 +202,6 @@ export default function SettingsDialog({
           <small className="settings-note">
             Autocorrect applies to titles and Markdown where your device supports it.
           </small>
-        </SettingsSection>
-        <SettingsSection
-          title="Appearance"
-          hint="Choose a light and dark palette for your workspace, then fine tune any colour to make it yours."
-        >
-          <div className="appearance-fields mb-3 grid gap-2">
-            <label className="default-render-field flex items-center justify-between gap-3 text-[.82rem]">
-              Theme{' '}
-              <select value={themeChoice} onChange={(event) => previewTheme(event.target.value)}>
-                <option value="system">Match system</option>
-                <option value="light">Light</option>
-                <option value="dark">Dark</option>
-              </select>
-            </label>
-            <label className="default-render-field flex items-center justify-between gap-3 text-[.82rem]">
-              Text size{' '}
-              <select value={textSize} onChange={(event) => previewTextSize(event.target.value)}>
-                {TEXT_SIZES.map((size) => (
-                  <option key={size} value={String(size)}>
-                    {TEXT_SIZE_NAMES[size]} ({size}%)
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <div className="color-modes grid grid-cols-2 gap-3 mobile:grid-cols-1">
-            {['light', 'dark'].map((mode) => (
-              <ColorModeSettings key={mode} mode={mode} colors={colors} onChange={previewColors} />
-            ))}
-          </div>
         </SettingsSection>
         <SettingsSection title="Backup" hint="Download or restore a JSON backup, including images.">
           <div className="settings-actions flex flex-wrap gap-2">
