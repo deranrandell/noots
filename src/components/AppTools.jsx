@@ -1,13 +1,20 @@
 import Icon from './Icon.jsx';
 
-export default function AppTools({ onTheme, onSettings, onShortcuts, theme }) {
+export default function AppTools({
+  onTheme,
+  onSettings,
+  onProfile,
+  profileOpen,
+  onShortcuts,
+  theme,
+}) {
   return (
     <div
       className="workspace-tools flex shrink-0 flex-col gap-1.5 pb-4 mobile:pb-0"
       role="group"
       aria-label="App tools"
     >
-      <div className="tool-row flex items-center gap-1.5">
+      <div className="tool-row grid gap-1.5">
         <button
           id="theme-toggle"
           type="button"
@@ -33,6 +40,18 @@ export default function AppTools({ onTheme, onSettings, onShortcuts, theme }) {
           onClick={onShortcuts}
         >
           <Icon name="keyboard" />
+        </button>
+        <button
+          id="profile-button"
+          type="button"
+          title="Profile"
+          aria-label="Profile"
+          aria-haspopup="true"
+          aria-expanded={profileOpen}
+          aria-controls={profileOpen ? 'profile-menu' : undefined}
+          onClick={onProfile}
+        >
+          <Icon name="user-round" />
         </button>
       </div>
     </div>

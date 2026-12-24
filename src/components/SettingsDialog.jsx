@@ -21,8 +21,6 @@ const savedTextSize = () => getSetting('noot-text-size', String(DEFAULT_TEXT_SIZ
 export default function SettingsDialog({
   open,
   onClose,
-  onLogout,
-  account,
   theme,
   themeSetting,
   systemDark,
@@ -108,16 +106,6 @@ export default function SettingsDialog({
       if (importRef.current) importRef.current.value = '';
     }
   };
-  const logout = async () => {
-    setBusy(true);
-    try {
-      await flush();
-      await onLogout();
-    } catch (error) {
-      onError(error);
-      setBusy(false);
-    }
-  };
   return (
     <Modal
       open={open}
@@ -156,12 +144,6 @@ export default function SettingsDialog({
               <ColorModeSettings key={mode} mode={mode} colors={colors} onChange={previewColors} />
             ))}
           </div>
-        </SettingsSection>
-        <SettingsSection title="Account" hint="Your notes and images are stored on the server.">
-          <p>{account.email}</p>
-          <button type="button" disabled={busy} onClick={logout}>
-            Sign out
-          </button>
         </SettingsSection>
         <SettingsSection
           title="New notes"

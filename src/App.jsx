@@ -11,6 +11,7 @@ import Editor from './components/Editor.jsx';
 import EmptyState from './components/EmptyState.jsx';
 import HistoryDialog from './components/HistoryDialog.jsx';
 import Icon from './components/Icon.jsx';
+import ProfileMenu from './components/ProfileMenu.jsx';
 import SettingsDialog from './components/SettingsDialog.jsx';
 import ShortcutsDialog from './components/ShortcutsDialog.jsx';
 import Sidebar from './components/Sidebar.jsx';
@@ -21,6 +22,7 @@ export default function App({ onLogout, account }) {
   const [status, setStatus] = useState({ message: '', error: false });
   // The open dialog: '', 'history', 'tasks', 'settings' or 'shortcuts'.
   const [dialog, setDialog] = useState('');
+  const [profileAnchor, setProfileAnchor] = useState(null);
   const [focusMode, setFocusMode] = useState(false);
   const [mobileBrowseOpen, setMobileBrowseOpen] = useState(false);
   const [backlinks, setBacklinks] = useState([]);
@@ -102,6 +104,14 @@ export default function App({ onLogout, account }) {
 
   const closeDialog = () => setDialog('');
   const openSettings = () => setDialog('settings');
+  const toggleProfile = (event) => {
+    const anchor = event.currentTarget;
+    setProfileAnchor((current) => (current === anchor ? null : anchor));
+  };
+  const closeProfile = (restoreFocus = false) => {
+    if (restoreFocus) profileAnchor?.focus();
+    setProfileAnchor(null);
+  };
   const openShortcuts = () => setDialog('shortcuts');
   const openTasks = () => setDialog('tasks');
   const openHistory = () =>
@@ -252,6 +262,8 @@ export default function App({ onLogout, account }) {
             focusMode={focusMode}
             onTheme={toggleTheme}
             onSettings={openSettings}
+            onProfile={toggleProfile}
+            profileOpen={Boolean(profileAnchor)}
             onShortcuts={openShortcuts}
             theme={theme}
             status={status}
@@ -262,6 +274,8 @@ export default function App({ onLogout, account }) {
             onCreate={createNote}
             onTheme={toggleTheme}
             onSettings={openSettings}
+            onProfile={toggleProfile}
+            profileOpen={Boolean(profileAnchor)}
             onShortcuts={openShortcuts}
             theme={theme}
           />
@@ -300,8 +314,6 @@ export default function App({ onLogout, account }) {
       <SettingsDialog
         open={dialog === 'settings'}
         onClose={closeDialog}
-        onLogout={onLogout}
-        account={account}
         theme={theme}
         themeSetting={themeSetting}
         systemDark={systemDark}
@@ -311,6 +323,14 @@ export default function App({ onLogout, account }) {
         flush={flush}
         onError={onError}
         onToast={notify}
+      />
+      <ProfileMenu
+        anchor={profileAnchor}
+        onClose={closeProfile}
+        onLogout={onLogout}
+        account={account}
+        flush={flush}
+        onError={onError}
       />
       <ShortcutsDialog open={dialog === 'shortcuts'} onClose={closeDialog} />
       <Toast toast={toast} onDismiss={dismissToast} />

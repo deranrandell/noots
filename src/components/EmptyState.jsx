@@ -3,7 +3,15 @@ import Eyebrow from './Eyebrow.jsx';
 import Icon from './Icon.jsx';
 
 // The welcome panel the workspace shows when no note is open.
-export default function EmptyState({ onCreate, onTheme, onSettings, onShortcuts, theme }) {
+export default function EmptyState({
+  onCreate,
+  onTheme,
+  onSettings,
+  onProfile,
+  profileOpen,
+  onShortcuts,
+  theme,
+}) {
   return (
     <div
       id="empty"
@@ -20,7 +28,14 @@ export default function EmptyState({ onCreate, onTheme, onSettings, onShortcuts,
         Create a note
       </button>
       <small>Saved to your account, on every device you sign in to.</small>
-      <AppTools onTheme={onTheme} onSettings={onSettings} onShortcuts={onShortcuts} theme={theme} />
+      <AppTools
+        onTheme={onTheme}
+        onSettings={onSettings}
+        onProfile={onProfile}
+        profileOpen={profileOpen}
+        onShortcuts={onShortcuts}
+        theme={theme}
+      />
     </div>
   );
 }

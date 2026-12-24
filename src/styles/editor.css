@@ -25,13 +25,17 @@ main, .workspace { display: flex; flex: 1; min-width: 0; min-height: 0; backgrou
 /* Word count and save state sit at the foot of the actions column */
 .editor-status { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px 0 0; text-align: left; }
 .editor-status .status { flex: none; min-width: 0; }
-/* Shortcuts, Settings and the theme switch: at the top of the actions column
-   while a note is open, parked in the empty-state panel otherwise. */
+/* App tools sit above note actions, or in the empty-state panel. */
 .workspace-tools { display: flex; flex-direction: column; gap: 6px; padding-bottom: 16px; }
-.workspace-tools .tool-row { display: flex; align-items: center; gap: 6px; }
-.workspace-tools button { min-height: 34px; padding: 5px 9px; font-size: .76rem; }
-.workspace-tools :is(#settings-button, #theme-toggle) { width: 34px; min-width: 34px; padding: 5px; }
+.workspace-tools .tool-row { display: grid; grid-template-columns: repeat(2, 34px); justify-content: center; gap: 6px; }
+.workspace-tools button { width: 34px; min-width: 34px; min-height: 34px; padding: 5px; font-size: .76rem; }
+.workspace-tools #profile-button[aria-expanded="true"] { border-color: var(--accent); background: var(--accent-wash); color: var(--accent-strong); }
+#profile-menu { position: fixed; z-index: 50; width: min(240px, calc(100vw - 16px)); padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); color: var(--text); }
+.profile-menu-label { display: block; color: var(--muted); font-size: .7rem; }
+.profile-menu-email { display: block; margin: 3px 0 12px; overflow-wrap: anywhere; font-size: .82rem; }
+#profile-menu button { justify-content: flex-start; width: 100%; min-height: 34px; font-size: .8rem; }
 #empty .workspace-tools { align-items: center; margin-top: 4px; padding-bottom: 0; }
+#empty .workspace-tools button { margin: 0; }
 #empty .workspace-tools .section-label { display: none; }
 #updated-label.is-busy { color: var(--accent-strong); }
 #updated-label.is-failed { color: var(--danger); font-weight: 650; }
