@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { authConfig, currentAccount, setCsrfToken, signIn, signOut, signUp } from './api.js';
 import { clearPreferences, flushPreferences, loadPreferences } from './lib/preferences.js';
 import App from './App.jsx';
+import BrandMark from './components/BrandMark.jsx';
 
 export default function AuthGate() {
   const [account, setAccount] = useState(null);
@@ -77,8 +78,13 @@ export default function AuthGate() {
   return (
     <main className="auth-screen">
       <form className="auth-card" onSubmit={submit}>
-        <h1>noots</h1>
-        <p>{register ? 'Create your account' : 'Sign in to your notes'}</p>
+        <div className="auth-brand">
+          <BrandMark />
+          <h1>noots</h1>
+        </div>
+        <p className="auth-intro">
+          {register ? 'A little space for every thought.' : 'Welcome back to your space.'}
+        </p>
         <label>
           Email
           <input

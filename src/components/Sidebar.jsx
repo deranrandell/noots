@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { cx } from '../lib/cx.js';
 import { clientKind, searchHint } from '../lib/shortcuts.js';
+import BrandMark from './BrandMark.jsx';
 import Icon from './Icon.jsx';
 import NoteContextMenu from './NoteContextMenu.jsx';
 import NoteRow from './NoteRow.jsx';
@@ -65,15 +66,10 @@ export default function Sidebar({
     >
       <header className="sidebar-header flex items-center justify-between gap-3 px-[19px] pt-[23px] pb-[19px] mobile:px-4 mobile:py-3">
         <div className="brand flex items-center gap-2.5">
-          <span
-            className="brand-mark grid size-[33px] place-items-center rounded-[10px] bg-noot-accent-strong font-bold text-noot-on-accent"
-            aria-hidden="true"
-          >
-            n.
-          </span>
+          <BrandMark />
           <div>
             <h1>noots</h1>
-            <small>Your private notes</small>
+            <small>A little space to think</small>
           </div>
         </div>
         <div className="sidebar-actions flex flex-col items-end gap-1.5 mobile:flex-row mobile:items-center">

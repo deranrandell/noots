@@ -5,6 +5,7 @@ import {
   presetFor,
   themeTokens,
 } from '../lib/preferences.js';
+import BrandMark from './BrandMark.jsx';
 
 const colorLabel = { accent: 'Accent', bg: 'Page', text: 'Ink' };
 
@@ -56,7 +57,7 @@ export default function ColorModeSettings({ mode, colors, onChange }) {
             >
               <span className="preset-scene" aria-hidden="true">
                 <span className="preset-scene-rail">
-                  <span className="preset-scene-logo">n.</span>
+                  <BrandMark className="preset-scene-logo" />
                   <span className="preset-scene-rail-line" />
                   <span className="preset-scene-rail-line short" />
                   <span className="preset-scene-rail-active" />

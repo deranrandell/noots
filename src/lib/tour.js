@@ -26,8 +26,8 @@ export const TOUR_STEPS = [
     id: 'formatting',
     section: 'Writing',
     title: 'Format and connect',
-    body: 'Insert headings, checklists, links, images and code. LaTeX notes show math tools; [[title]] links other notes.',
-    target: '.format-toolbar-wrap',
+    body: 'In Raw or Split view, insert headings, checklists, links, images and code. LaTeX notes show math tools; [[title]] links other notes.',
+    target: ['.format-toolbar-wrap', '.view-tools'],
   },
   {
     id: 'views',
@@ -74,16 +74,16 @@ export const TOUR_STEPS = [
   {
     id: 'note-actions',
     section: 'Note tools',
-    title: 'More note actions',
-    body: 'Favourite, archive, print, copy or focus on this note here. On smaller screens, open Note actions first.',
-    target: ['.note-actions-group', '.mobile-actions-toggle'],
+    title: 'Note actions',
+    body: 'Use these icons to favourite, archive, print, copy or focus on a note.',
+    target: '.note-actions-group',
   },
   {
     id: 'history',
     section: 'Note tools',
     title: 'Past versions',
     body: 'History lets you restore earlier versions or keep one past seven days. Contents jumps to Markdown headings.',
-    target: ['.note-actions-group button:first-of-type', '.mobile-actions-toggle'],
+    target: '#history-button',
   },
   {
     id: 'settings',

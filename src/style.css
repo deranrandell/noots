@@ -42,6 +42,7 @@
 
 /* Unlayered on purpose: whole-page modes and print must override utilities. */
 @import "./styles/modes.css";
+@import "./styles/brand.css";
 @import "./styles/print.css";
 
 /* The sign-in screen follows the theme like the rest of the app. */

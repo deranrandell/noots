@@ -1,4 +1,5 @@
 import AppTools from './AppTools.jsx';
+import BrandMark from './BrandMark.jsx';
 import Eyebrow from './Eyebrow.jsx';
 import Icon from './Icon.jsx';
 
@@ -17,12 +18,10 @@ export default function EmptyState({
       id="empty"
       className="empty m-auto grid w-full place-content-center p-9 text-center leading-[1.6] text-noot-muted"
     >
-      <div className="empty-mark mx-auto mb-5 grid size-[58px] place-items-center rounded-[18px] bg-noot-accent-wash text-[1.9rem] text-noot-accent-strong">
-        n.
-      </div>
-      <Eyebrow>YOUR PRIVATE SPACE</Eyebrow>
-      <h2>Notes, at your pace.</h2>
-      <p>Capture a thought, plan a project, or work through an idea.</p>
+      <BrandMark className="empty-brand-mark" />
+      <Eyebrow>YOUR SPACE FOR THOUGHT</Eyebrow>
+      <h2>Make room to think.</h2>
+      <p>Catch an idea, make a plan, or simply start writing.</p>
       <button type="button" className="primary" onClick={onCreate}>
         <Icon name="plus" />
         Create a note

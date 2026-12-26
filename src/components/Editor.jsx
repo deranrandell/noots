@@ -229,6 +229,7 @@ export default function Editor({
           view === 'split'
             ? 'is-split grid-cols-[minmax(0,1600px)_auto]'
             : 'grid-cols-[minmax(0,1400px)_auto]',
+          view === 'preview' && 'is-preview',
         )}
         onSubmit={handleSubmit}
       >
@@ -297,7 +298,9 @@ export default function Editor({
             </div>
           )}
           <div className="editor-tools mb-2 flex flex-col items-start gap-2">
-            {!locked && <FormattingToolbar latex={isLatex} disabled={readOnly} onFormat={format} />}
+            {!locked && view !== 'preview' && (
+              <FormattingToolbar latex={isLatex} disabled={readOnly} onFormat={format} />
+            )}
             <input
               ref={fileRef}
               type="file"
