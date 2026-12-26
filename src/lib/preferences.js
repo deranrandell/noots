@@ -16,7 +16,11 @@ const USER_KEYS = {
   'noot-tour-seen': 'tourSeen',
   'noot-tour-sample-created': 'tourSampleCreated',
 };
-const NOTE_PREFIXES = { 'noot-view:': 'view', 'noot-lock:': 'locked' };
+const NOTE_PREFIXES = {
+  'noot-view:': 'view',
+  'noot-lock:': 'locked',
+  'noot-page-format:': 'pageFormat',
+};
 
 let state = { user: {}, notes: {} };
 let loaded = false;

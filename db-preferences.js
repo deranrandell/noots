@@ -3,6 +3,7 @@
 // Preferences never change a note's revision, so they cannot cause conflicts.
 import { ValidationError } from './store.js';
 import { sql, transaction } from './db.js';
+import { PAGE_FORMATS } from './src/lib/page-format.js';
 
 const isPlainObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const oneOf = (...options) => (value) => options.includes(value);
@@ -31,6 +32,7 @@ export const USER_PREFERENCES = {
 export const NOTE_PREFERENCES = {
   view,
   locked: (value) => typeof value === 'boolean',
+  pageFormat: oneOf(...PAGE_FORMATS),
 };
 
 function checked(patch, rules) {

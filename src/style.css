@@ -40,9 +40,10 @@
 @import "./styles/preview.css" layer(components);
 @import "./styles/dialogs.css" layer(components);
 
-/* Unlayered on purpose: whole-page modes and print must override utilities. */
+/* Unlayered on purpose: page modes, the visual system and print override utilities. */
 @import "./styles/modes.css";
 @import "./styles/brand.css";
+@import "./styles/page-formats.css";
 @import "./styles/print.css";
 
 /* The sign-in screen follows the theme like the rest of the app. */

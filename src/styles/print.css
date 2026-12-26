@@ -23,10 +23,24 @@
   .note-subline, .editor-tools, .outline-panel, #title, #body, .toast, dialog, #empty { display: none !important; }
   main, .workspace, #editor { display: block; background: #fff; }
   .editor-content { display: block; width: auto; margin: 0; padding: 0; }
+  #editor .writing-area[class*="page-format-"] { overflow: visible; padding: 0; }
+  #editor .writing-area[class*="page-format-"] .writing-page {
+    display: block;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
   .print-only { display: block; }
   #print-title { margin: 0 0 .5em; font-size: 2rem; font-weight: 730; letter-spacing: -.04em; line-height: 1.2; }
-  .writing-area { display: block; padding: 0; }
+  .writing-area, .writing-page { display: block; padding: 0; }
   #preview { display: block !important; width: 100%; padding: 0; border: 0; border-radius: 0; background: none; overflow: visible; font-size: 11pt; }
+  #editor.is-split #preview { padding: 0; border: 0; border-radius: 0; background: none; }
   #preview a { color: inherit; }
   #preview .copy-code { display: none; }
   #preview .code-block, #preview table, #preview img { break-inside: avoid; }

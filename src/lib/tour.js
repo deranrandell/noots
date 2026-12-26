@@ -33,7 +33,7 @@ export const TOUR_STEPS = [
     id: 'views',
     section: 'Writing',
     title: 'Choose how to work',
-    body: 'Choose Markdown or LaTeX, then switch between Raw, Split and Preview. Lock makes the note read-only until you unlock it.',
+    body: 'Choose Markdown or LaTeX, switch between Raw, Split and Preview, or set a page format for this note. Lock makes it read-only until you unlock it.',
     target: '.view-tools',
   },
   {

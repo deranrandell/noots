@@ -1,0 +1,68 @@
+/* Paper formats frame only the writing canvas. The note header and tools keep
+   their usual width and position. */
+.writing-area.page-format-a4 {
+  --paper-width: 530px;
+  --paper-ratio: 210 / 297;
+  --paper-margin-x: 44px;
+  --paper-margin-y: 38px;
+}
+.writing-area.page-format-a4-landscape {
+  --paper-width: 840px;
+  --paper-ratio: 297 / 210;
+  --paper-margin-x: 52px;
+  --paper-margin-y: 34px;
+}
+.writing-area.page-format-letter {
+  --paper-width: 560px;
+  --paper-ratio: 8.5 / 11;
+  --paper-margin-x: 46px;
+  --paper-margin-y: 38px;
+}
+.writing-area.page-format-a5 {
+  --paper-width: 440px;
+  --paper-ratio: 148 / 210;
+  --paper-margin-x: 30px;
+  --paper-margin-y: 28px;
+}
+
+#editor .writing-area[class*="page-format-"] {
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 8px 12px 24px;
+}
+#editor .writing-area[class*="page-format-"] .writing-page {
+  width: min(100%, var(--paper-width));
+  aspect-ratio: var(--paper-ratio);
+  flex: none;
+  align-self: flex-start;
+  margin: 0 auto;
+  padding: var(--paper-margin-y) var(--paper-margin-x);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--surface);
+  box-shadow: 0 10px 34px rgb(0 0 0 / 9%);
+}
+#editor .writing-area[class*="page-format-"] .writing-page:not(.is-split) > :is(#body, #preview) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* Portrait paper gives each Split pane the full line width. */
+#editor .writing-area:is(.page-format-a4, .page-format-letter, .page-format-a5) .writing-page.is-split {
+  flex-direction: column;
+}
+#editor .writing-area:is(.page-format-a4, .page-format-letter, .page-format-a5) .writing-page.is-split > :is(#body, #preview) {
+  width: 100%;
+  min-height: 0;
+}
+
+@media (max-width: 851px) {
+  #editor .writing-area[class*="page-format-"] { padding: 8px 8px 16px; }
+  #editor .writing-area[class*="page-format-"] .writing-page {
+    padding: clamp(20px, 5vw, 34px);
+  }
+  #editor .writing-area[class*="page-format-"] .writing-page.is-split > :is(#body, #preview) {
+    min-height: 0;
+  }
+}

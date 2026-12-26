@@ -172,6 +172,8 @@ test('preferences are kept per account on the server and imported per setting wi
   assert.equal((await as(alice, '/api/preferences', { method: 'PATCH', body: { theme: 'blue' } })).status, 400);
   const note = await (await as(alice, '/api/notes', { method: 'POST', body: { title: 'n' } })).json();
   assert.equal((await as(alice, `/api/notes/${note.id}/preferences`, { method: 'PATCH', body: { view: 'split' } })).status, 200);
+  assert.equal((await as(alice, `/api/notes/${note.id}/preferences`, { method: 'PATCH', body: { pageFormat: 'a4' } })).status, 200);
+  assert.equal((await as(alice, `/api/notes/${note.id}/preferences`, { method: 'PATCH', body: { pageFormat: 'poster' } })).status, 400);
   assert.equal((await as(bob, `/api/notes/${note.id}/preferences`, { method: 'PATCH', body: { view: 'split' } })).status, 404);
   const imported = await (await as(alice, '/api/preferences/import', { method: 'POST', body: {
     user: { theme: 'light', defaultView: 'preview' },
@@ -179,7 +181,7 @@ test('preferences are kept per account on the server and imported per setting wi
   } })).json();
   assert.deepEqual(imported.preferences, {
     user: { theme: 'dark', defaultView: 'preview' },
-    notes: { [note.id]: { view: 'split', locked: true } },
+    notes: { [note.id]: { view: 'split', locked: true, pageFormat: 'a4' } },
   });
   assert.deepEqual(imported.unknownNotes, ['not-mine']);
   assert.deepEqual(await (await as(bob, '/api/preferences')).json(), { user: {}, notes: {} });

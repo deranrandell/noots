@@ -1,3 +1,4 @@
+import { PAGE_FORMAT_OPTIONS } from '../lib/page-format.js';
 import Icon from './Icon.jsx';
 
 const VIEW_OPTIONS = [
@@ -6,17 +7,17 @@ const VIEW_OPTIONS = [
   { name: 'preview', label: 'Preview' },
 ];
 
-// The row under the formatting toolbar: how the note renders (Markdown or
-// LaTeX), which panes are shown, and the lock. A locked note is always shown
-// as a preview, so the view switch is left out. A trashed note can be neither
-// re-typed nor locked.
+// Render type, this note's page format, editor view and lock. A locked note is
+// always shown as a preview, so the view switch is left out.
 export default function EditorViewTools({
   renderType,
   view,
+  pageFormat,
   locked,
   deleted,
   onRenderType,
   onView,
+  onPageFormat,
   onLock,
 }) {
   const readOnly = deleted || locked;
@@ -32,6 +33,20 @@ export default function EditorViewTools({
         >
           <option value="markdown">Markdown</option>
           <option value="latex">LaTeX</option>
+        </select>
+      </label>
+      <label className="page-format-field inline-flex items-center gap-[5px] whitespace-nowrap text-[.75rem] text-noot-muted">
+        <span>Page</span>
+        <select
+          value={pageFormat}
+          aria-label="Page format for this note"
+          onChange={(event) => onPageFormat(event.target.value)}
+        >
+          {PAGE_FORMAT_OPTIONS.map(({ value, label }) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
         </select>
       </label>
       {!locked && (

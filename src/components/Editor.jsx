@@ -5,6 +5,7 @@ import { imageFiles } from '../lib/format.js';
 import { formatEditor } from '../lib/editor-format.js';
 import { noteStats } from '../lib/note-stats.js';
 import { getSetting, setSetting } from '../lib/preferences.js';
+import { pageFormatOrDefault } from '../lib/page-format.js';
 import { saveLabel } from '../lib/save-status.js';
 import BacklinksPanel from './BacklinksPanel.jsx';
 import EditorViewTools from './EditorViewTools.jsx';
@@ -80,6 +81,11 @@ export default function Editor({
   const spellCheckEnabled = getSetting('noot-spellcheck', 'true') !== 'false';
   const autoCorrectEnabled = getSetting('noot-autocorrect', 'true') !== 'false';
   const [view, setView] = useState('write');
+  const [pageSelection, setPageSelection] = useState({ noteId: null, value: 'default' });
+  const pageFormat =
+    pageSelection.noteId === draft.id
+      ? pageSelection.value
+      : pageFormatOrDefault(getSetting(`noot-page-format:${draft.id}`, 'default'));
   const [outlineOpen, setOutlineOpen] = useState(false);
   const bodyRef = useRef(null);
   const fileRef = useRef(null);
@@ -102,6 +108,12 @@ export default function Editor({
     setView(next);
     setSetting('noot-view', next);
     setSetting(`noot-view:${draft.id}`, next);
+  };
+
+  const changePageFormat = (next) => {
+    const value = pageFormatOrDefault(next);
+    setPageSelection({ noteId: draft.id, value });
+    setSetting(`noot-page-format:${draft.id}`, value);
   };
 
   const applyText = (next, start, end) => {
@@ -312,10 +324,12 @@ export default function Editor({
             <EditorViewTools
               renderType={draft.renderType}
               view={view}
+              pageFormat={pageFormat}
               locked={locked}
               deleted={Boolean(draft.deletedAt)}
               onRenderType={(renderType) => onEdit({ renderType })}
               onView={changeView}
+              onPageFormat={changePageFormat}
               onLock={onLock}
             />
           </div>
@@ -325,41 +339,44 @@ export default function Editor({
           <div
             className={cx(
               'writing-area',
-              `is-${view}`,
               'flex min-h-0 flex-1 gap-3.5 pb-1.5',
-              view === 'split' && 'mobile:flex-col',
+              pageFormat !== 'default' && `page-format-${pageFormat}`,
             )}
             onDragOver={handleDragOver}
             onDrop={handleDrop}
           >
-            <textarea
-              id="body"
-              className="min-h-0 min-w-0 flex-1 resize-none overflow-y-auto rounded-xl border border-noot-border bg-noot-soft p-[20px_22px] text-[.91rem] leading-[1.72] text-noot-text outline-none focus:border-noot-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-noot-accent mobile:p-3.5"
-              ref={bodyRef}
-              value={draft.body}
-              hidden={view === 'preview'}
-              readOnly={readOnly}
-              placeholder={isLatex ? LATEX_PLACEHOLDER : MARKDOWN_PLACEHOLDER}
-              spellCheck={spellCheckEnabled}
-              autoCorrect={autoCorrectEnabled && !isLatex ? 'on' : 'off'}
-              onChange={(event) => onEdit({ body: event.target.value })}
-              onPaste={handlePaste}
-            />
-            <Preview
-              body={draft.body}
-              renderType={draft.renderType}
-              spellCheckEnabled={spellCheckEnabled}
-              autoCorrectEnabled={autoCorrectEnabled}
-              readOnly={readOnly}
-              titles={titles}
-              onBodyChange={(body) => onEdit({ body })}
-              onWikiLink={onWikiLink}
-              onToggleTask={(index) => onEdit({ body: toggleTask(draft.body, index) })}
-              onImagePaste={uploadFiles}
-              onToast={onToast}
-              previewRef={previewRef}
-              hidden={view === 'write'}
-            />
+            <div
+              className={cx('writing-page', `is-${view}`, view === 'split' && 'mobile:flex-col')}
+            >
+              <textarea
+                id="body"
+                className="min-h-0 min-w-0 flex-1 resize-none overflow-y-auto rounded-xl border border-noot-border bg-noot-soft p-[20px_22px] text-[.91rem] leading-[1.72] text-noot-text outline-none focus:border-noot-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-noot-accent mobile:p-3.5"
+                ref={bodyRef}
+                value={draft.body}
+                hidden={view === 'preview'}
+                readOnly={readOnly}
+                placeholder={isLatex ? LATEX_PLACEHOLDER : MARKDOWN_PLACEHOLDER}
+                spellCheck={spellCheckEnabled}
+                autoCorrect={autoCorrectEnabled && !isLatex ? 'on' : 'off'}
+                onChange={(event) => onEdit({ body: event.target.value })}
+                onPaste={handlePaste}
+              />
+              <Preview
+                body={draft.body}
+                renderType={draft.renderType}
+                spellCheckEnabled={spellCheckEnabled}
+                autoCorrectEnabled={autoCorrectEnabled}
+                readOnly={readOnly}
+                titles={titles}
+                onBodyChange={(body) => onEdit({ body })}
+                onWikiLink={onWikiLink}
+                onToggleTask={(index) => onEdit({ body: toggleTask(draft.body, index) })}
+                onImagePaste={uploadFiles}
+                onToast={onToast}
+                previewRef={previewRef}
+                hidden={view === 'write'}
+              />
+            </div>
           </div>
         </div>
         <NoteToolsPanel

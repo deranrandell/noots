@@ -82,16 +82,19 @@ test('changes go to the server in order, only when the value changes, and never 
   setSetting('noot-theme', 'dark');
   setSetting('noot-theme', 'light');
   setSetting('noot-view:note-1', 'write');
+  setSetting('noot-page-format:note-1', 'a4');
   removeSetting('noot-lock:note-1');
   setSetting('noot-colors', JSON.stringify({ light: { bg: '#ffffff' } }));
   await flushPreferences();
   assert.deepEqual(calls, [
     { method: 'PATCH', path: '/api/preferences', body: { theme: 'light' } },
     { method: 'PATCH', path: '/api/notes/note-1/preferences', body: { view: 'write' } },
+    { method: 'PATCH', path: '/api/notes/note-1/preferences', body: { pageFormat: 'a4' } },
     { method: 'PATCH', path: '/api/notes/note-1/preferences', body: { locked: null } },
     { method: 'PATCH', path: '/api/preferences', body: { colors: { light: { bg: '#ffffff' } } } },
   ]);
   assert.equal(getSetting('noot-lock:note-1'), '');
+  assert.equal(getSetting('noot-page-format:note-1', 'default'), 'a4');
   assert.equal(local.size, 0);
 });
 
