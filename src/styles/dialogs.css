@@ -26,6 +26,10 @@ dialog h2 { margin: 0; font-size: 1.08rem; letter-spacing: -.025em; }
 #history-list .history-actions button { min-height: 32px; padding: 4px 10px; font-size: .76rem; }
 #history-list .history-actions .icon-button { width: 32px; padding: 4px; }
 #keep-dialog { width: min(420px, calc(100vw - 32px)); }
+/* Confirming a permanent delete: the destructive button is filled red. */
+#confirm-dialog { width: min(420px, calc(100vw - 32px)); }
+#confirm-dialog .confirm-danger { border-color: var(--danger); background: var(--danger); color: var(--surface); font-weight: 650; }
+#confirm-dialog .confirm-danger:hover { filter: brightness(1.08); }
 .keep-dialog-body { display: grid; gap: 8px; padding: 20px 22px 8px; font-size: .84rem; }
 .keep-dialog-body input { width: 100%; min-height: 38px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--soft); color: var(--text); }
 .keep-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 22px 22px; }

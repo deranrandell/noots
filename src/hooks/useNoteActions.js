@@ -43,17 +43,19 @@ const imageMarkup = (renderType, alt, url) =>
 // Actions that replace or reload the open note save its pending edits first
 // (`flush`), because loading the server's copy discards the draft. Failures
 // are reported through `runWithErrorHandling`, so callers never need to catch.
+// `confirm` asks before anything permanent and resolves to true or false.
 export function useNoteActions({
   session,
   list,
   notify,
+  confirm,
   runWithErrorHandling,
   setStatus,
   exitFocusMode,
   previewRef,
 }) {
   const { draft, load, flush, open, create } = session;
-  const { view, resetFilters, refreshAll } = list;
+  const { notes, view, resetFilters, refreshAll } = list;
   const currentId = draft?.id || null;
   const currentIdRef = useRef(currentId);
   currentIdRef.current = currentId;
@@ -162,7 +164,14 @@ export function useNoteActions({
   });
 
   const purge = guarded(async () => {
-    if (!currentId || !window.confirm('Delete this note for good? This cannot be undone.')) return;
+    if (!currentId) return;
+    const confirmed = await confirm({
+      title: 'Delete this note for good?',
+      message: `“${draft.title || 'Untitled'}” and its saved versions will be deleted permanently. This can’t be undone.`,
+      confirmLabel: 'Delete forever',
+    });
+    // The open note may have changed while the dialog was up.
+    if (!confirmed || currentIdRef.current !== currentId) return;
     await purgeNote(currentId);
     loadNote(null);
     await refreshAll();
@@ -170,7 +179,14 @@ export function useNoteActions({
   });
 
   const emptyTrash = guarded(async () => {
-    if (!window.confirm('Delete everything in the trash for good? This cannot be undone.')) return;
+    // The button only shows in the unfiltered trash list, so the list is the trash.
+    const count = view === 'trash' ? notes.length : 0;
+    const confirmed = await confirm({
+      title: 'Empty the trash?',
+      message: `${count ? plural(count, 'note') : 'Every note in the trash'} and ${count === 1 ? 'its' : 'their'} saved versions will be deleted permanently. This can’t be undone.`,
+      confirmLabel: 'Empty trash',
+    });
+    if (!confirmed) return;
     const result = await emptyTrashRequest();
     if (draft?.deletedAt) loadNote(null);
     await refreshAll();

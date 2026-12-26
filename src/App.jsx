@@ -18,6 +18,7 @@ import HelpDialog from './components/HelpDialog.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import TasksDialog from './components/TasksDialog.jsx';
 import Toast from './components/Toast.jsx';
+import ConfirmDialog from './components/ConfirmDialog.jsx';
 import Tour from './components/Tour.jsx';
 
 export default function App({ onLogout, account }) {
@@ -37,6 +38,26 @@ export default function App({ onLogout, account }) {
 
   const { theme, themeSetting, systemDark, chooseTheme, toggleTheme } = useTheme();
   const { toast, notify, dismissToast } = useToast();
+
+  // The question ConfirmDialog is showing, and the promise waiting for its answer.
+  const [confirmRequest, setConfirmRequest] = useState(null);
+  const confirmAnswer = useRef(null);
+  const confirm = useCallback(
+    (request) =>
+      new Promise((resolve) => {
+        confirmAnswer.current?.(false);
+        confirmAnswer.current = resolve;
+        setConfirmRequest(request);
+      }),
+    [],
+  );
+  // Closing the dialog answers again (its close event); only the first answer counts.
+  const answerConfirm = (answer) => {
+    const resolve = confirmAnswer.current;
+    confirmAnswer.current = null;
+    setConfirmRequest(null);
+    resolve?.(answer);
+  };
 
   const onError = useCallback(
     (error) => {
@@ -110,6 +131,7 @@ export default function App({ onLogout, account }) {
     session,
     list,
     notify,
+    confirm,
     runWithErrorHandling,
     setStatus,
     exitFocusMode,
@@ -416,6 +438,7 @@ export default function App({ onLogout, account }) {
         onPrepareEditor={prepareTourEditor}
         onStepChange={showTourStep}
       />
+      <ConfirmDialog request={confirmRequest} onAnswer={answerConfirm} />
       <Toast toast={toast} onDismiss={dismissToast} />
     </>
   );
